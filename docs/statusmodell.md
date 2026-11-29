@@ -1,8 +1,10 @@
 # Statusmodell
 
-Dieses Modell wendet GR-REP-014 bis GR-REP-022 an. Es ergänzt keine Freigabestufe. Ein Vorgang hat genau einen aktuellen Status; Vormerkung, finanzielle Freigabe, Auswahlereignis, Auftrag und Termin bleiben unterscheidbare Informationen. Die feste Auswahl wirkt sich jetzt ausdrücklich auf den Vorgangsstatus aus.
+Dieses Modell wendet GR-REP-014 bis GR-REP-024 an. Es ergänzt keine Freigabestufe. Ein Vorgang hat genau einen aktuellen Status; Vormerkung, finanzielle Freigabe, Auswahlereignis, Auftrag und Termin bleiben unterscheidbare Informationen. Die feste Auswahl wirkt sich jetzt ausdrücklich auf den Vorgangsstatus aus.
 
 „Neu“ bezeichnet einen neu angelegten Vorgang mit dem Status Offen und ist kein eigener Status. Die Anlage ist kein Übergang aus einem Status „Neu“. Bei der Erfassung einer bereits durchgeführten Direktreparatur wird aus Offen unmittelbar Ergebnis prüfen; dafür ist kein separater manueller Zwischenschritt erforderlich.
+
+Ein Klärungsfall (GR-ORG-005) ist noch kein Vorgang und hat keinen Status; erst mit der Übernahme beziehungsweise Übertragung und der Bestätigung der Anlage entsteht der Vorgang in Offen (T-01). Die Vorgangsfreigabe (GR-REP-023) ist ebenfalls kein Status, sondern eine Information am Vorgang.
 
 ## Statusdefinitionen
 
@@ -55,7 +57,7 @@ Die Anlage und die folgende Übergangstabelle präzisieren die Kanten. Der Start
 
 | ID | Initialer Status | Auslöser / handelnde Person | Voraussetzung und Nachweis | Regeln |
 | --- | --- | --- | --- | --- |
-| T-01 | Offen | Anlage, manuell oder bestätigter Import | Pflichtangaben und eindeutige eigene Zuständigkeit; Quelle/Anlageereignis. Anlage ist kein Statuswechsel. | GR-REP-001, GR-REP-016, GR-ORG-002 |
+| T-01 | Offen | Anlage, manuell oder bestätigter Import | Pflichtangaben und eindeutige Zuständigkeit (Matrix oder Übernahme/Übertragung eines Klärungsfalls); Quelle/Anlageereignis. Anlage ist kein Statuswechsel. | GR-REP-001, GR-REP-016, GR-ORG-002, GR-ORG-005 |
 
 ## Vollständige Übergangstabelle
 
@@ -79,8 +81,8 @@ Die Anlage und die folgende Übergangstabelle präzisieren die Kanten. Der Start
 | T-15 | Storniert → Angebote offen | Verantwortlicher wählt Wiederöffnung nach Angebote offen | Ausgangsstatus war mindestens Angebote offen; keine automatische neue Auswahl, Mail oder Beauftragung | GR-REP-022 |
 | T-16 | Storniert → Beauftragt | Verantwortlicher öffnet mit nachgewiesener tatsächlicher Auftragserteilung wieder | Ausgangsstatus war mindestens Beauftragt; ausreichende Freigabe, tatsächlich aktiver Auftrag, höchstens einer gleichzeitig; frühere beendete Aufträge bleiben beendet | GR-REP-022, GR-REP-002, GR-REP-014 |
 | T-17 | Storniert → Ergebnis prüfen | Verantwortlicher wählt Wiederöffnung nach Ergebnis prüfen | Ausgangsstatus war Ergebnis prüfen; Durchführung belegt, keine erfundene neue Ausführung | GR-REP-022, GR-REP-015–017 |
-| T-18 | Angebote offen → Angebot ausgewählt | Verantwortlicher wählt geeignetes Angebot fest aus | Auswahl nach ausreichender Geschäftsführungsfreigabe oder mit gleichzeitiger Verantwortlichenfreigabe; Auswahl gesperrt, Auftragsmailentwurf automatisch erzeugt, noch kein Auftrag | GR-REP-004–007, GR-REP-016, GR-INT-007 |
-| T-19 | Ergebnis prüfen → Angebot ausgewählt | Verantwortlicher wählt Folgeangebot direkt fest aus | Negative Prüfung mit Grund; neuer Reparaturschritt, geeignetes externes Angebot, ausreichende finanzielle Freigabe. Automatischer bearbeitbarer Entwurf; kein verpflichtender Wechsel zu Angebote offen | GR-REP-002, GR-REP-004–007, GR-REP-009, GR-REP-017, GR-INT-007 |
+| T-18 | Angebote offen → Angebot ausgewählt | Verantwortlicher wählt geeignetes Angebot fest aus | Auswahl nach ausreichender Geschäftsführungsfreigabe, mit gleichzeitiger Verantwortlichenfreigabe oder auf Grundlage einer bestehenden Vorgangsfreigabe; Auswahl gesperrt, Auftragsmailentwurf automatisch erzeugt, noch kein Auftrag | GR-REP-004–007, GR-REP-016, GR-REP-023, GR-INT-007 |
+| T-19 | Ergebnis prüfen → Angebot ausgewählt | Verantwortlicher wählt Folgeangebot direkt fest aus | Negative Prüfung mit Grund; neuer Reparaturschritt, geeignetes externes Angebot, ausreichende finanzielle Freigabe (in der Regel die bestehende Vorgangsfreigabe). Automatischer bearbeitbarer Entwurf; kein verpflichtender Wechsel zu Angebote offen | GR-REP-002, GR-REP-004–007, GR-REP-009, GR-REP-017, GR-REP-023, GR-INT-007 |
 | T-20 | Angebot ausgewählt → Storniert | Verantwortlicher dokumentiert entfallenen Bedarf | Ausgangsstatus gespeichert; keine Auftragserteilung aus einem Entwurf. Bestehende frühere Aufträge dokumentiert beendet | GR-REP-018, GR-REP-022 |
 | T-21 | Storniert → Angebot ausgewählt | Verantwortlicher wählt Wiederöffnung nach Angebot ausgewählt | Ausgangsstatus war mindestens Angebot ausgewählt; gültige feste Auswahl vorhanden, keine neue Auswahl oder doppelter Entwurf, kein Versand durch Wiederöffnung | GR-REP-022, GR-INT-007 |
 
@@ -107,19 +109,20 @@ Entscheidend ist der Ausgangsstatus der aktuellen Stornierung, nicht der höchst
 | Angebotsbewertung, Vormerkung, Anfrage, Zustimmung, Ablehnung | Kein Wechsel; Vormerkung, Entscheidung und verbindliche Auswahl getrennt zeigen | GR-REP-003–008, GR-REP-019 |
 | Bearbeitung oder erneutes Öffnen eines vorhandenen Auftragsmailentwurfs | Verbleib in Angebot ausgewählt; kein erneutes Auswahlereignis, doppelter Entwurf oder Auftrag | GR-REP-004, GR-INT-007 |
 | Negative Ergebnisprüfung mit Grund, noch ohne Folgeaktion | Verbleib in Ergebnis prüfen; Rückkehr nach Angebote offen oder direkte Folgeangebotsbearbeitung möglich | GR-REP-017 |
-| Folgeangebot direkt in Ergebnis prüfen erfassen, bewerten oder zur Freigabe anfragen | Verbleib in Ergebnis prüfen bis zur festen Auswahl. Diese ist ein eigener Statuswechsel nach Angebot ausgewählt über T-19. | GR-REP-009, GR-REP-017, GR-INT-007 |
+| Folgeangebot direkt in Ergebnis prüfen erfassen oder bewerten; zur Freigabe anfragen nur, solange keine Vorgangsfreigabe besteht | Verbleib in Ergebnis prüfen bis zur festen Auswahl. Diese ist ein eigener Statuswechsel nach Angebot ausgewählt über T-19. | GR-REP-009, GR-REP-017, GR-INT-007 |
 | Termin erfassen/ändern | Kein Wechsel; aktuelle und frühere Termine am Auftrag | GR-REP-020 |
 | Verspätetes Angebot zum bereits beauftragten Schritt | Kein Wechsel; Ungeprüft und als verspätet erkennbar | GR-REP-009 |
 | Mailentwurf, Versandfehler oder unklares Versandresultat bei ausgewähltem Angebot | Verbleib in Angebot ausgewählt; kein bestätigter Auftrag; Versandstand separat | GR-INT-007, GR-INT-008 |
 | Freigabeausnahme oder ungeklärter historischer Sachverhalt | Keine Statuswirkung, keine Abschlusssperre | GR-REP-021 |
+| Betragskorrektur, Zusatz oder Mehrkosten bei bestehender Vorgangsfreigabe | Kein Wechsel und keine weitere Freigabe; Eintrag in der Kostenabweichungsliste, sobald die Mehrkosten 20 % des Ausgangswerts übersteigen | GR-REP-011, GR-REP-023, GR-REP-024 |
 | Historische Information zum früheren Schritt übernehmen | Kein automatisches Zurücksetzen des neueren Zustands | GR-INT-005 |
 | Weitere ausgeführte Direktreparatur in Ergebnis prüfen erfassen | Verbleib; zusätzliche Kosten und historische Freigabelage prüfen, ohne künstlichen Auftrag | GR-REP-002, GR-REP-015, GR-REP-021 |
 
-T-02 beschreibt die Erfassung einer bereits durchgeführten Direktreparatur aus Offen. Bei gemeinsamer Vorgangsanlage und Direktreparaturerfassung ist Ergebnis prüfen unmittelbar das gespeicherte Ergebnis; es gibt keinen Status Neu und keine zusätzliche manuelle Zwischenaktion. Verspätete Meldungen verändern keinen neueren bestätigten Stand automatisch. Erneuter Bedarf nach Abgeschlossen bleibt O-03; Wiederöffnung aus Storniert ist festgelegt.
+T-02 beschreibt die Erfassung einer bereits durchgeführten Direktreparatur aus Offen. Bei gemeinsamer Vorgangsanlage und Direktreparaturerfassung ist Ergebnis prüfen unmittelbar das gespeicherte Ergebnis; es gibt keinen Status Neu und keine zusätzliche manuelle Zwischenaktion. Verspätete Meldungen verändern keinen neueren bestätigten Stand automatisch. Abgeschlossen ist endgültig; erneuter Bedarf wird als neuer Vorgang erfasst (O-03). Wiederöffnung aus Storniert ist festgelegt.
 
 ## Nächste Aktion und zuständige Person
 
-**Modellierungsvorschlag zur Darstellung:** Hinweise werden aus vorhandenen Fakten abgeleitet und sind keine zusätzlichen Aufgabenstatus. Blockierende Sachverhalte bleiben sichtbar; die zentrale nächste Aktion wird entsprechend priorisiert.
+**Darstellung (mit O-04 bestätigt):** Hinweise werden aus vorhandenen Fakten abgeleitet und sind keine zusätzlichen Aufgabenstatus. Blockierende Sachverhalte bleiben sichtbar; die zentrale nächste Aktion wird entsprechend priorisiert.
 
 | Bearbeitungsstand | Angezeigte nächste Aktion | Zuständigkeit |
 | --- | --- | --- |
@@ -136,4 +139,4 @@ T-02 beschreibt die Erfassung einer bereits durchgeführten Direktreparatur aus 
 | Storniert | Keine laufende Reparaturaktion; bei erneutem Bedarf zulässig wieder öffnen | Verantwortlicher |
 | Abgeschlossen | Keine operative Folgeaktion | Keine; historische Ausnahmen bleiben auswertbar |
 
-Ein Ausnahmeneintrag erzeugt keine nachträgliche Freigabeaufgabe. Historische Unsicherheit kann als Klärungshinweis erscheinen, ohne den Reparaturabschluss zu blockieren.
+Ein Ausnahmeneintrag erzeugt keine nachträgliche Freigabeaufgabe. Historische Unsicherheit kann als Hinweis erscheinen, ohne den Reparaturabschluss zu blockieren. Klärungsfälle sind keine Vorgänge und stehen nicht in dieser Tabelle; ihre nächste Aktion ist das Zu-sich-Nehmen durch eine Verantwortliche des Standorts beziehungsweise die Übertragung durch die Geschäftsführung (GR-ORG-005). Ein Eintrag in der Kostenabweichungsliste erzeugt ebenfalls keine Aufgabe (GR-REP-024).

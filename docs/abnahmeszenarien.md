@@ -2,7 +2,7 @@
 
 Alle Personen, Anbieter, Kennungen, Beträge und Ereignisse sind **Demodaten**. Jeder Ablauf startet isoliert mit seinen angegebenen Ausgangsdaten; ein Szenario verändert nicht die Ausgangsdaten anderer Szenarien. Geldwerte sind brutto in EUR. Zeitangaben beziehen sich auf Europe/Vienna im November 2026. Die Abläufe sind fachliche Prüfbeschreibungen, keine physischen Testdateien.
 
-Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsführung Clara Fink. Anna Berger verantwortet Haustechnik in Nord und West; Markus Leitner Haustechnik in Süd. Demo Klima GmbH und Demo Service GmbH sind fiktive Anbieter. „Freigabe vorhanden“ bedeutet jeweils belegter Zeitpunkt, Person/Rolle, Gesamtkostenrahmen und passender Leistungsumfang.
+Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsführung Clara Fink. Anna Berger verantwortet Haustechnik in Nord und West; Markus Leitner Haustechnik in Süd. Demo Klima GmbH und Demo Service GmbH sind fiktive Anbieter. „Freigabe vorhanden“ bedeutet jeweils belegter Zeitpunkt, Person/Rolle, Gesamtkostenrahmen und Angebotsbezug mit Leistungsumfang. Ist für einen Vorgang bereits eine Vorgangsfreigabe vorhanden (GR-REP-023), braucht er für weitere Beauftragungen keine weitere Freigabe.
 
 ## ORG – Organisation und Zugriffsrechte
 
@@ -16,19 +16,27 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 ### SZ-ORG-002 – Fremdes Lesen/Bearbeiten ausgeschlossen und Pflichtangaben
 
-**Ausgangsdaten:** Anna ist aktiv; `D-SUED-01` gehört Markus. Für eine neue eigene Meldung fehlen Standort und eindeutige Zuständigkeit.
+**Ausgangsdaten:** Anna ist aktiv; `D-SUED-01` gehört Markus und hat eine ausschließlich ihm zugeordnete Quelle. Für eine neue eigene Meldung fehlen Standort und Themenbereich.
 
-**Aktion:** Anna sucht den fremden Vorgang in Übersicht und Export, versucht den direkten Aufruf seiner Details/Quellen sowie eine Änderung und die unvollständige Anlage.
+**Aktion:** Anna sucht den fremden Vorgang in Übersicht und Export, versucht den direkten Aufruf seiner Details, seiner Historie und der nur ihm zugeordneten Quelle sowie eine Änderung und die unvollständige Anlage.
 
-**Erwartet:** Fremder Vorgang weder lesbar noch bearbeitbar oder exportierbar. Kein Zugriff auf fremde Quellen/Details; keine unvollständige Anlage. Eigene Zuständigkeiten bleiben zugänglich. O-02 ist geklärt. Anforderungen: ANF-ORG-002, ANF-REP-001, ANF-INT-008.
+**Erwartet:** Fremder Vorgang weder lesbar noch bearbeitbar oder exportierbar. Kein Zugriff auf Details, Historie und die nur ihm zugeordnete Quelle; keine unvollständige Anlage. Eigene Zuständigkeiten bleiben zugänglich. O-02 ist geklärt. Anforderungen: ANF-ORG-002, ANF-REP-001, ANF-INT-008.
 
 ### SZ-ORG-003 – Mailabsender ist nicht Verantwortlicher
 
-**Ausgangsdaten:** Mail von David Kern: „Lüftung Nord defekt“, Themenbereich Haustechnik eindeutig. Zweite Meldung nennt nur „Standort unbekannt, Gerät defekt“.
+**Ausgangsdaten:** Mail von David Kern: „Lüftung Nord defekt“, Standort Nord und Themenbereich Haustechnik eindeutig. Zweite Meldung nennt nur „Süd, Gerät defekt“, der Themenbereich ist nicht erkennbar. Dritte Meldung: „Drucker Nord defekt“, Standort Nord, Themenbereich IT eindeutig, zuständig ist David.
 
-**Aktion:** Vorschläge prüfen; die erste gültige Neuanlage durch die zuständige Anna bestätigen. Die zweite Meldung zur Klärung belassen.
+**Aktion:** Vorschläge prüfen; die erste gültige Neuanlage durch die zuständige Anna bestätigen. Die zweite Meldung als Klärungsfall belassen. Anna versucht außerdem, den Vorschlag zur dritten Meldung zu sehen und zu bestätigen.
 
-**Erwartet:** Erste Meldung ergibt einen Vorgang mit Anna, nicht David, als Verantwortlicher. Zweite Meldung erzeugt keinen Vorgang und keine erfundene Zuständigkeit. Die dauerhafte Rückstellung mit späterem Teilabschluss wird gesondert in SZ-INT-007 bedingt geprüft. Anforderungen: ANF-ORG-003, ANF-ORG-004, ANF-INT-002.
+**Erwartet:** Erste Meldung ergibt einen Vorgang mit Anna, nicht David, als Verantwortlicher. Zweite Meldung erzeugt keinen Vorgang, keinen Status und keine erfundene Zuständigkeit, sondern einen für alle sichtbaren Klärungsfall; Übernahme und Übertragung siehe SZ-ORG-004. Die dritte Meldung ist eindeutig David zugeordnet: Anna sieht den Vorschlag nicht und kann ihn nicht bestätigen, die Originalquelle bleibt für sie lesbar; David sieht und bestätigt ihn. Die dauerhafte Rückstellung mit späterem Teilabschluss wird in SZ-INT-007 geprüft. Anforderungen: ANF-ORG-003, ANF-ORG-004, ANF-INT-002.
+
+### SZ-ORG-004 – Klärungsfall übernehmen oder übertragen
+
+**Ausgangsdaten:** Zwei isolierte Klärungsfälle aus einem Import: `K-SUED` (Standort Süd, Themenbereich nicht erkennbar, „Gerät defekt“) und `K-NORD` (Standort Nord, Themenbereich nicht erkennbar, „Anlage ausgefallen“). Anna (Nord, West), Markus (Süd) und Clara sind verfügbar.
+
+**Aktion:** Anna und Markus öffnen die Klärungsliste. Anna versucht `K-SUED` zu sich zu nehmen. Markus nimmt `K-SUED` zu sich, legt den Themenbereich Haustechnik fest und bestätigt die Anlage. Clara versucht, `K-NORD` selbst zu übernehmen oder als Vorgang anzulegen, versucht `K-NORD` an Markus zu übertragen und überträgt es danach an Anna. Anna legt den Themenbereich Haustechnik fest und bestätigt die Anlage.
+
+**Erwartet:** Beide Klärungsfälle sind für Anna, Markus und Clara samt Quelle sichtbar; keiner ist ein Vorgang oder hat einen Status. Anna darf `K-SUED` nicht übernehmen, da sie keine Zuständigkeit in Süd hat. Clara darf weder selbst übernehmen noch anlegen und nicht an Markus übertragen, da er keine Zuständigkeit in Nord hat, wohl aber an Anna. Nach Übernahme beziehungsweise Übertragung ist die Zuständigkeit eindeutig, ohne Anwendung der Matrix, und der Fall nur noch für die zuständige Person und Clara sichtbar. Die bestätigten Vorgänge starten in Offen mit Markus beziehungsweise Anna als Verantwortliche. Übernahme und Übertragung sind mit Person, Rolle und Zeitpunkt dokumentiert. Anforderungen: ANF-ORG-004, ANF-ORG-005, ANF-HIST-001.
 
 ## REP – Reparaturvorgänge und Prozess
 
@@ -36,9 +44,9 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Ausgangsdaten:** Anna ist aktiv; noch kein Vorgang zum Defekt vorhanden.
 
-**Aktion:** Nord, Haustechnik und „Lüftungsmotor ausgefallen“ erfassen und speichern. Danach Angebot `A-N1` von Demo Klima über 5.400 € für Schritt 1 erfassen.
+**Aktion:** Nord, Haustechnik und „Lüftungsmotor ausgefallen“ erfassen und speichern. Danach Angebot `A-N1` von Demo Klima über 5.400 € für Schritt 1 erfassen; es ging per Mail von `angebot@demo-klima.example` ein.
 
-**Erwartet:** Zunächst neuer Vorgang `D-NORD-01`, genau ein Verantwortlicher Anna und initial Offen; kein zusätzlicher Status Neu und kein Übergang Neu → Offen. Nach Angebotserfassung Angebote offen. `A-N1` ist Ungeprüft und eindeutig Schritt 1 zugeordnet. Anlage und tatsächlicher Statuswechsel sind nachvollziehbar. Anforderungen: ANF-REP-001, ANF-REP-002, ANF-ORG-003.
+**Erwartet:** Zunächst neuer Vorgang `D-NORD-01`, genau ein Verantwortlicher Anna und initial Offen; kein zusätzlicher Status Neu und kein Übergang Neu → Offen. Nach Angebotserfassung Angebote offen. `A-N1` ist Ungeprüft, eindeutig Schritt 1 zugeordnet und mit der Anbieter-Mailadresse gespeichert. Anlage und tatsächlicher Statuswechsel sind nachvollziehbar. Anforderungen: ANF-REP-001, ANF-REP-002, ANF-ORG-003.
 
 ### SZ-REP-002 – Auswahl für 5.400 € mit eigenem Status und automatischem Entwurf
 
@@ -46,7 +54,7 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Aktion:** Anna wählt `A-W1` am 03.11.2026 um 09:00 fest aus und öffnet den automatischen Entwurf zweimal.
 
-**Erwartet:** Auswahl und Verantwortlichenfreigabe mit Person/Rolle, Zeit, Gesamtrahmen 5.400 € und Angebots-/Umfangsbezug sind unterscheidbar. Auswahl gesperrt, Status Angebot ausgewählt über T-18. Genau ein bearbeitbarer Mailentwurf, keine Geschäftsführungsanfrage, kein Versand und kein Auftrag. Bisherige Auftrags-/Direktkosten bleiben 0 €, konkreter Planbetrag 5.400 €. Nächste Aktion bei Anna: Mail prüfen/bearbeiten/absenden. Anforderungen: ANF-REP-004, ANF-REP-022, ANF-INT-009, ANF-HIST-001.
+**Erwartet:** Auswahl und Verantwortlichenfreigabe mit Person/Rolle, Zeit, Gesamtrahmen 5.400 € und Angebots-/Umfangsbezug sind unterscheidbar; die Freigabe ist die Vorgangsfreigabe. Auswahl gesperrt, Status Angebot ausgewählt über T-18. Genau ein bearbeitbarer Mailentwurf mit der Anbieter-Mailadresse von `A-W1` als Empfänger, keine Geschäftsführungsanfrage, kein Versand und kein Auftrag. Bisherige Auftrags-/Direktkosten bleiben 0 €, konkreter Planbetrag 5.400 €. Nächste Aktion bei Anna: Mail prüfen/bearbeiten/absenden. Anforderungen: ANF-REP-004, ANF-REP-022, ANF-REP-024, ANF-INT-009, ANF-HIST-001.
 
 ### SZ-REP-003 – Geeignetes teureres Angebot frei auswählen
 
@@ -56,13 +64,13 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Erwartet:** Vor Auswahl bleiben Angebote offen ohne automatischen Gewinner. Ungeeignetes Angebot ist mit Begründung dokumentiert und nicht auswählbar. `A-W1` kann trotz günstigerem geeignetem `A-W2` gewählt werden. Planbetrag 5.400 €, nicht Summe aller Angebote. Kein Pflichtabschluss einer Angebotsrunde. Anforderungen: ANF-REP-003, ANF-REP-004, ANF-REP-010.
 
-### SZ-REP-004 – Grenze genau 10.000 €
+### SZ-REP-004 – Grenze genau 10.000 € und knapp darüber
 
-**Ausgangsdaten:** `D-NORD-10`, Anna, nach begründet negativer Prüfung Angebote offen; durchgeführter Auftrag 8.000 €, geeignetes externes Folgeangebot 2.000 € für Schritt 2.
+**Ausgangsdaten:** Zwei isolierte Vorgänge von Anna in Angebote offen ohne bisherige Kosten oder Freigaben: `D-NORD-10` mit geeignetem externen Angebot über 10.000,00 € und `D-NORD-10B` mit geeignetem Angebot über 10.000,01 €.
 
-**Aktion:** Anna wählt das Folgeangebot, prüft den automatisch erzeugten Entwurf und sendet nach ausdrücklicher Bestätigung erfolgreich.
+**Aktion:** Anna wählt in `D-NORD-10` fest aus, prüft den automatisch erzeugten Entwurf und sendet nach ausdrücklicher Bestätigung erfolgreich. In `D-NORD-10B` versucht sie die feste Auswahl und merkt das Angebot danach für eine Anfrage vor.
 
-**Erwartet:** Gesamtkosten genau 10.000 €. Verantwortlichenfreigabe mit Auswahl genügt, keine Geschäftsführungsanfrage. Auswahl setzt Angebot ausgewählt; erst erfolgreicher Versand setzt automatisch Beauftragt und dokumentiert den Folgeauftrag. 8.000 € und 2.000 € zählen je einmal. Anforderungen: ANF-REP-004, ANF-REP-010, ANF-REP-012, ANF-INT-010.
+**Erwartet:** `D-NORD-10`: Gesamtkosten genau 10.000 €; die Verantwortlichenfreigabe mit der Auswahl genügt und ist die Vorgangsfreigabe, keine Geschäftsführungsanfrage. Auswahl setzt Angebot ausgewählt; erst erfolgreicher Versand setzt automatisch Beauftragt und dokumentiert den Auftrag. `D-NORD-10B`: 10.000,01 € überschreiten die Grenze; die feste Auswahl ist ohne Zustimmung nicht möglich, nur Vormerkung und Geschäftsführungsanfrage. Anforderungen: ANF-REP-004, ANF-REP-005, ANF-REP-012, ANF-REP-024, ANF-INT-010.
 
 ### SZ-REP-005 – Über 10.000 €: Freigabe, feste Auswahl und Auftrag unterscheiden
 
@@ -96,13 +104,13 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Erwartet:** Zuordnung zu Schritt 1, Bewertung bleibt Ungeprüft und Eingang nach Auftrag erkennbar. Auswahl, Auftrag, Status und Kosten von 8.000 € bleiben unverändert. Angebot wird nicht als Folgeangebot für Schritt 2 behandelt. Anforderungen: ANF-REP-009, ANF-DASH-003, ANF-HIST-002.
 
-### SZ-REP-009 – Folgeangebot über 10.500 € ohne Angebote offen
+### SZ-REP-009 – Folgeangebot über 10.500 € ohne Angebote offen und ohne neue Freigabe
 
-**Ausgangsdaten:** `D-NORD-01`, erster Auftrag 8.000 € durchgeführt, Ergebnis prüfen. Folgeangebot `A-N2` über weitere 2.500 € erreicht Anna extern per Mail; keine passende Geschäftsführungsfreigabe.
+**Ausgangsdaten:** `D-NORD-01`, erster Auftrag 8.000 € durchgeführt, Ergebnis prüfen; die erste Auswahl hat Annas Verantwortlichenfreigabe als Vorgangsfreigabe erzeugt. Folgeangebot `A-N2` über weitere 2.500 € erreicht Anna extern per Mail.
 
-**Aktion:** Anna dokumentiert negative Prüfung mit Grund „Störung besteht weiter“, bearbeitet direkt Schritt 2, erfasst das Angebot mit Beleg und bewertet es Geeignet. Sie fragt einen Gesamtrahmen von 10.500 € an; Clara genehmigt den passenden Rahmen/Umfang. Anna wählt danach fest aus, bearbeitet den automatischen Entwurf und sendet erfolgreich.
+**Aktion:** Anna dokumentiert negative Prüfung mit Grund „Störung besteht weiter“, bearbeitet direkt Schritt 2, erfasst das Angebot mit Beleg und der Absenderadresse und bewertet es Geeignet. Sie wählt es fest aus, bearbeitet den automatischen Entwurf und sendet erfolgreich. Danach öffnet Clara die Kostenabweichungsliste.
 
-**Erwartet:** Keine automatische Erfassung und kein verpflichtender Wechsel zu Angebote offen. Während Anfrage und Zustimmung Ergebnis prüfen; erst feste Auswahl führt über T-19 zu Angebot ausgewählt. Entwurf automatisch, noch kein Auftrag. Erfolgreicher Versand führt über T-05 zu Beauftragt. Kosten anschließend 10.500 €, nicht 13.000 €. Anforderungen: ANF-REP-005, ANF-REP-006, ANF-REP-009, ANF-REP-010, ANF-REP-012, ANF-REP-016, ANF-INT-009, ANF-INT-010.
+**Erwartet:** Keine automatische Erfassung und kein verpflichtender Wechsel zu Angebote offen. Wegen der bestehenden Vorgangsfreigabe entstehen weder Freigabeanfrage noch Geschäftsführungsentscheidung. Bis zur festen Auswahl bleibt Ergebnis prüfen; die Auswahl führt über T-19 zu Angebot ausgewählt und verweist auf die bestehende Vorgangsfreigabe. Entwurf automatisch, noch kein Auftrag; erfolgreicher Versand führt über T-05 zu Beauftragt. Kosten anschließend 10.500 €, nicht 13.000 €. Die Mehrkosten von 2.500 € entsprechen 31,25 % des Ausgangswerts 8.000 €: Der Vorgang steht in Claras Kostenabweichungsliste, ohne dass Clara etwas freigeben muss. Anforderungen: ANF-REP-009, ANF-REP-010, ANF-REP-011, ANF-REP-012, ANF-REP-016, ANF-REP-024, ANF-REP-025, ANF-INT-009, ANF-INT-010.
 
 ### SZ-REP-010 – Direkte kostenfreie Nachbesserung mit Auswahlstatus
 
@@ -110,7 +118,7 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Aktion:** Anna bewertet negativ mit Grund „Störung besteht trotz Austausch weiter“. Direkt in Schritt 2 erfasst sie das Angebot, bewertet es Geeignet und wählt fest aus. Sie bearbeitet den automatischen Entwurf. Nach bestätigtem Versandfehler folgt ein ausdrücklich bestätigter erfolgreicher weiterer Versand.
 
-**Erwartet:** Kein Wechsel zu Angebote offen erforderlich. Bis zur festen Auswahl Ergebnis prüfen; Auswahl setzt Angebot ausgewählt, sperrt das Angebot und erteilt Verantwortlichenfreigabe. Kosten weiter 8.000 €. Beim Entwurf und Fehler bleibt Angebot ausgewählt; erst Erfolg führt zu Beauftragt. Historie zeigt Ergebnis prüfen → Angebot ausgewählt → Beauftragt, alten Versuch und Ergebnisgrund. Anforderungen: ANF-REP-015, ANF-REP-016, ANF-REP-004, ANF-REP-012, ANF-INT-009, ANF-INT-010, ANF-HIST-002.
+**Erwartet:** Kein Wechsel zu Angebote offen erforderlich. Bis zur festen Auswahl Ergebnis prüfen; Auswahl setzt Angebot ausgewählt, sperrt das Angebot und verweist auf die bestehende Vorgangsfreigabe; es entsteht keine neue Freigabe. Kosten weiter 8.000 €, keine Kostenabweichung. Beim Entwurf und Fehler bleibt Angebot ausgewählt; erst Erfolg führt zu Beauftragt. Historie zeigt Ergebnis prüfen → Angebot ausgewählt → Beauftragt, alten Versuch und Ergebnisgrund. Anforderungen: ANF-REP-015, ANF-REP-016, ANF-REP-004, ANF-REP-012, ANF-INT-009, ANF-INT-010, ANF-HIST-002.
 
 ### SZ-REP-011 – Negative Prüfung und erneute Angebotseinholung
 
@@ -134,7 +142,7 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Aktion:** Durchführung am 06.11.2026 15:00 melden und geprüft übernehmen. Anna bestätigt am selben Tag um 16:00 „Lüftung läuft fehlerfrei“. Anschließend Wiedereröffnung versuchen.
 
-**Erwartet:** Durchführung führt zunächst nur zu Ergebnis prüfen. Annas Erfolgsbestätigung führt zu Abgeschlossen, Nachweise bleiben erhalten. Rechnungssumme entspricht 5.400 €, ohne Rechnungsprüfung oder Zahlungsschritt. Keine Wiedereröffnung im festgelegten Umfang; O-03 bleibt offen. Anforderungen: ANF-REP-015, ANF-REP-017, ANF-REP-011.
+**Erwartet:** Durchführung führt zunächst nur zu Ergebnis prüfen. Annas Erfolgsbestätigung führt zu Abgeschlossen, Nachweise bleiben erhalten. Rechnungssumme entspricht 5.400 €, ohne Rechnungsprüfung oder Zahlungsschritt. Keine Wiedereröffnung: Abgeschlossen ist endgültig (O-03); erneuter Bedarf wird als neuer Vorgang erfasst. Anforderungen: ANF-REP-015, ANF-REP-017, ANF-REP-011.
 
 ### SZ-REP-014 – Stornierung aus jedem aktiven Status einschließlich Auswahl
 
@@ -162,11 +170,11 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 ### SZ-REP-017 – Einzelne Direktreparatur unter der Grenze, Gesamtbetrag darüber
 
-**Ausgangsdaten:** `D-NORD-01`, erster Auftrag 8.000 € durchgeführt. Zweite Reparatur wurde am 05.11.2026 09:00 ohne erfassten Folgeauftrag für zusätzliche 2.500 € veranlasst und um 12:00 durchgeführt; nachweislich keine passende Geschäftsführungsfreigabe vorher.
+**Ausgangsdaten:** Zwei isolierte Fälle, jeweils Nord/Haustechnik, Anna. A: Ein Vorgang enthält eine am 02.11.2026 durchgeführte Direktreparatur über 8.000 € ohne Auftrag und ohne Freigabe, also ohne Vorgangsfreigabe. B: `D-NORD-01` mit erstem durchgeführtem Auftrag 8.000 € und damit bestehender Vorgangsfreigabe. In beiden Fällen wurde am 05.11.2026 09:00 ohne erfassten Folgeauftrag eine zweite Reparatur für zusätzliche 2.500 € veranlasst und um 12:00 durchgeführt; nachweislich lag keine passende Geschäftsführungsfreigabe vor.
 
-**Aktion:** Anna erfasst Schritt 2 als Direktreparatur mit beiden Zeitpunkten und Kosten.
+**Aktion:** Anna erfasst Schritt 2 jeweils als Direktreparatur mit beiden Zeitpunkten und Kosten.
 
-**Erwartet:** Ergebnis prüfen; Vorgangsgesamtbetrag bei der zweiten Veranlassung 10.500 €. Ausnahmelisteneintrag trotz Einzelbetrag 2.500 €; kein künstlicher Auftrag und keine nachträgliche Genehmigungsaufgabe. Anforderungen: ANF-REP-010, ANF-REP-014, ANF-REP-020.
+**Erwartet:** Beide Male Ergebnis prüfen, kein künstlicher Auftrag und keine nachträgliche Genehmigungsaufgabe. A: Vorgangsgesamtbetrag bei der zweiten Veranlassung 10.500 € ohne Vorgangsfreigabe; Ausnahmelisteneintrag trotz Einzelbetrag 2.500 €. B: bestehende Vorgangsfreigabe, daher kein Ausnahmelisteneintrag; die Mehrkosten von 2.500 € (31,25 %) erscheinen in der Kostenabweichungsliste. Anforderungen: ANF-REP-010, ANF-REP-014, ANF-REP-020, ANF-REP-025.
 
 ### SZ-REP-018 – Historisch ungeklärter Freigabestand
 
@@ -176,27 +184,27 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Erwartet:** Historische Prüfung sichtbar ungeklärt mit fehlendem Zeit-/Freigabenachweis; weder als sicher fehlend noch als sicher freigegeben dargestellt. Kein automatischer Freigabeentscheid aus dem Mailtext. Abschluss bleibt möglich. Anforderungen: ANF-REP-014, ANF-REP-021, ANF-INT-005.
 
-### SZ-REP-019 – Vorhandener Rahmen, Umfang und Rahmenerhöhung
+### SZ-REP-019 – Vorgangsfreigabe deckt Folgeumfang, 20-%-Grenze
 
-**Ausgangsdaten:** Drei isolierte Varianten in Angebote offen nach negativer Prüfung; bisher 8.000 €, neuer Schritt, genehmigter Gesamtrahmen 12.000 €. Geeignetes externes Folgeangebot 2.500 €.
+**Ausgangsdaten:** Drei isolierte Vorgänge von Anna, jeweils nach begründet negativer Prüfung in Ergebnis prüfen, erster Schritt durchgeführt; ein geeignetes externes Folgeangebot liegt vor. A: erster Auftrag 10.000 € (Verantwortlichenfreigabe), Folgeangebot 2.000 €. B: wie A, Folgeangebot 2.500 €. C: erster Auftrag 12.000 € mit Geschäftsführungsrahmen 12.000 € für „Lüftungsmotor tauschen“, Folgeangebot 4.500 € für „Steuerplatine ersetzen“ (anderer Leistungsumfang).
 
-**Aktion:** A: Folgeumfang vom Rahmen umfasst, fest auswählen und automatische Mail erfolgreich senden. B: Rahmen betrifft anderen Umfang, Angebot zur Freigabe vormerken. C: Umfang passt, Folgeangebot aber 4.500 €, ebenfalls zur Freigabe vormerken.
+**Aktion:** In jedem Fall wählt Anna das Folgeangebot fest aus und sendet die automatische Mail erfolgreich. Danach prüft Clara die Kostenabweichungsliste.
 
-**Erwartet:** A ergibt 10.500 €, keine neue Anfrage; Auswahl setzt Angebot ausgewählt und erzeugt den Entwurf, Erfolg setzt Beauftragt. B benötigt passende Zustimmung vor fester Auswahl; C mit 12.500 € erhöhten Rahmen. Bei B/C bleibt bis zur Zustimmung und festen Auswahl Angebote offen. Anforderungen: ANF-REP-011, ANF-REP-005, ANF-REP-007, ANF-INT-010.
+**Erwartet:** In allen Fällen weder Freigabeanfrage noch neue Entscheidung; die Auswahl verweist auf die bestehende Vorgangsfreigabe, auch über den Rahmen und einen anderen Leistungsumfang hinaus (C). Auswahl setzt Angebot ausgewählt, Erfolg Beauftragt. Gesamtkosten A 12.000 €, B 12.500 €, C 16.500 €. A: Mehrkosten genau 20 %, nicht in der Liste. B: 25 %, in der Liste. C: 37,5 %, in der Liste. Anforderungen: ANF-REP-011, ANF-REP-024, ANF-REP-025, ANF-INT-010.
 
 ### SZ-REP-020 – Ersatzbetrag und Zusatz ohne Doppelzählung
 
-**Ausgangsdaten:** Ein Auftrag hat den bisherigen Beitrag 8.000 €. Ein geprüfter Beleg korrigiert einen Erfassungsfehler auf tatsächlich beauftragte 8.700 €; Leistungsidentität und fachlicher Zeitpunkt sind eindeutig. Alternativ liegt statt der Korrektur ein echter Zusatzauftrag über 700 € vor.
+**Ausgangsdaten:** Ein Auftrag mit bestehender Vorgangsfreigabe hat den bisherigen Beitrag 8.000 €. Ein geprüfter Beleg korrigiert einen Erfassungsfehler auf tatsächlich beauftragte 8.700 €; Leistungsidentität und fachlicher Zeitpunkt sind eindeutig. Alternativ liegt statt der Korrektur ein echter Zusatzauftrag über 700 € vor.
 
-**Aktion:** Im ersten Fall Betrag nachvollziehbar ersetzen; im zweiten Fall den neuen Zusatz separat behandeln. Den jeweiligen Kostenstand prüfen und dieselbe Meldung erneut importieren.
+**Aktion:** Im ersten Fall den Betrag nachvollziehbar als Ersatz ändern; im zweiten Fall den neuen Zusatz separat als Zusatz erfassen. Den jeweiligen Kostenstand prüfen und dieselbe Meldung erneut importieren.
 
-**Erwartet:** Ersatzfall: ein Beitrag 8.700 €, Historie 8.000 € → 8.700 €, keine zusätzliche Beauftragung durch die Korrektur. Zusatzfall: 8.000 € + 700 € = 8.700 €, eigener Kosten-/Leistungsbezug und Freigabeprüfung vor Erteilung. Nie 16.700 €, kein zweiter Beitrag durch Wiederholungsimport. Nicht eindeutig abgrenzbare Fälle bleiben O-01. Anforderungen: ANF-REP-010, ANF-INT-006, ANF-HIST-003.
+**Erwartet:** Ersatzfall: ein Beitrag 8.700 €, Historie 8.000 € → 8.700 €, keine zusätzliche Beauftragung durch die Korrektur. Zusatzfall: 8.000 € + 700 € = 8.700 €, eigener Kosten-/Leistungsbezug. In beiden Fällen keine weitere Freigabe, weil die Vorgangsfreigabe besteht; Mehrkosten 700 € = 8,75 %, keine Kostenabweichung. Nie 16.700 €, kein zweiter Beitrag durch Wiederholungsimport. Ersatz oder Zusatz wählt die Person ausdrücklich; das System leitet es nicht aus ähnlichem Text ab. Anforderungen: ANF-REP-010, ANF-REP-011, ANF-INT-006, ANF-HIST-003.
 
 ### SZ-REP-021 – Direkte Beauftragung ohne Angebot
 
-**Ausgangsdaten:** A: `D-WEST-DIR`, Offen, Anna, keine Angebote oder bisherigen Kosten; bestimmter Umfang „Türschließer austauschen“ 900 €. B: Eigener Vorgang in Ergebnis prüfen nach negativem Ergebnis mit Grund, erster Auftrag 8.000 € durchgeführt; bestimmter Folgeumfang 900 € ohne Angebot.
+**Ausgangsdaten:** A: `D-WEST-DIR`, Offen, Anna, keine Angebote oder bisherigen Kosten; bestimmter Umfang „Türschließer austauschen“ 900 €. B: Eigener Vorgang in Ergebnis prüfen nach negativem Ergebnis mit Grund, erster Auftrag 8.000 € durchgeführt (bestehende Vorgangsfreigabe); bestimmter Folgeumfang 900 € ohne Angebot.
 
-**Aktion:** Anna dokumentiert in beiden isolierten Fällen ausdrücklich ihre finanzielle Freigabe für den Umfang und die tatsächliche externe Auftragserteilung mit Zeitpunkt/Nachweis. In B nutzt sie einen neuen Reparaturschritt.
+**Aktion:** Anna dokumentiert in A ausdrücklich ihre finanzielle Freigabe für den Umfang und in beiden Fällen die tatsächliche externe Auftragserteilung mit Zeitpunkt/Nachweis. In B nutzt sie einen neuen Reparaturschritt und braucht wegen der bestehenden Vorgangsfreigabe keine weitere Freigabe.
 
 **Erwartet:** Ohne Angebotsauswahl kein künstliches Angebot ausgewählt und kein automatisch aus einer Auswahl erzeugter Mailentwurf. Direkter Übergang Offen → Beauftragt über T-04 beziehungsweise Ergebnis prüfen → Beauftragt über T-09. Kosten 900 € in A, Gesamtkosten 8.900 € in B; kein weiterer aktiver Auftrag. Freigabe und tatsächliche Erteilung sind getrennte Ereignisse, bloße Zustimmung oder Terminmeldung reicht nicht. Anforderungen: ANF-REP-012, ANF-REP-022, ANF-HIST-001.
 
@@ -204,13 +212,13 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Ausgangsdaten:** `D-NORD-01`, Auftrag für Schritt 1 aktiv; Folgeumfang bekannt.
 
-**Aktion:** Anna versucht zweiten Auftrag gleichzeitig zu aktivieren. Danach wird Durchführung von Auftrag 1 gemeldet; Anna bewertet mit Grund „Restfehler besteht“ negativ. Ohne Wechsel zu Angebote offen erfasst sie ein geeignetes Folgeangebot für einen neuen Schritt, sichert ausreichende Freigabe, wählt fest aus und versendet die automatische Mail erfolgreich.
+**Aktion:** Anna versucht zweiten Auftrag gleichzeitig zu aktivieren. Danach wird Durchführung von Auftrag 1 gemeldet; Anna bewertet mit Grund „Restfehler besteht“ negativ. Ohne Wechsel zu Angebote offen erfasst sie ein geeignetes Folgeangebot für einen neuen Schritt, wählt es, gedeckt durch die bestehende Vorgangsfreigabe, fest aus und versendet die automatische Mail erfolgreich.
 
 **Erwartet:** Gleichzeitige Aktivierung verhindert. Nach Durchführung Auftrag 1 nicht mehr aktiv; Folgeangebot verläuft über Ergebnis prüfen → Angebot ausgewählt → Beauftragt. Auswahlstatus erzeugt noch keinen aktiven Auftrag, erst erfolgreiche Erteilung aktiviert Auftrag 2. Beide Aufträge bleiben getrennt erhalten. Anforderungen: ANF-REP-013, ANF-REP-015, ANF-REP-016, ANF-REP-012.
 
-### SZ-REP-023 – Vormerkungswechsel während offener Anfrage (bedingt)
+### SZ-REP-023 – Vormerkungswechsel während offener Anfrage
 
-**Ausgangsdaten:** Vorschlag GR-REP-008 bestätigt; offene Anfrage zu vorgemerktem `A-12A` 12.000 €, geeignetes `A-12B` 11.000 € als Alternative; keine verbindliche Auswahl.
+**Ausgangsdaten:** Offene Anfrage zu vorgemerktem `A-12A` 12.000 €, geeignetes `A-12B` 11.000 € als Alternative; keine verbindliche Auswahl.
 
 **Aktion:** Wechsel der Vormerkung versuchen, dann Anfrage ausdrücklich zurückziehen und `A-12B` für eine neue Anfrage vormerken.
 
@@ -252,17 +260,25 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 ### SZ-DASH-003 – Durchgängige Detailansicht
 
-**Ausgangsdaten:** `D-NORD-01` enthält zwei Schritte, Angebote einschließlich verspätetem Angebot, Annas Auswahl, Claras Folgefreigabe, zwei nacheinander erteilte Aufträge, Terminänderung und Quellenbelege.
+**Ausgangsdaten:** `D-NORD-01` enthält zwei Schritte, Angebote einschließlich verspätetem Angebot, Annas Auswahl mit Verantwortlichenfreigabe, die Folgeauswahl mit Bezug auf diese Vorgangsfreigabe, zwei nacheinander erteilte Aufträge, Terminänderung und Quellenbelege.
 
 **Aktion:** Clara oder Anna öffnet die berechtigte Detailansicht.
 
 **Erwartet:** Stamminformationen, beide Schritte, ihre jeweils zugehörigen Angebote, Auswahl-/Freigabeereignisse, Kosten, Aufträge, Termine und Historie sind getrennt nachvollziehbar; jeder importierte Beleg führt zur konkreten Meldungsfundstelle. Anforderung: ANF-DASH-003.
 
+### SZ-DASH-004 – Kostenabweichungsliste der Geschäftsführung
+
+**Ausgangsdaten:** Vier Vorgänge: `D-NORD-01` (Nord, Anna) mit Ausgangswert 8.000 € und Folgeauftrag 2.500 €. `D-WEST-01` (West, Anna) mit Ausgangswert 10.000 € und Mehrkosten von genau 2.000 €. `D-SUED-01` (Süd, Markus) mit Ausgangswert 5.400 €, Betragskorrektur auf 7.000 € und Abschluss. `D-NORD-IT` (Nord, David) mit Ausgangswert 900 € und ohne Mehrkosten.
+
+**Aktion:** Clara öffnet die Kostenabweichungsliste und filtert danach auf Anna. Anna öffnet ihr Dashboard.
+
+**Erwartet:** Ohne Filter stehen `D-NORD-01` (31,25 %) und `D-SUED-01` (rund 29,6 %, auch abgeschlossen) in der Liste, nicht `D-WEST-01` (genau 20 %) und nicht `D-NORD-IT`. Nach dem Filter auf Anna bleibt nur `D-NORD-01`. Jeder Eintrag zeigt Ausgangswert, Mehrkosten und Prozentwert; er löst keine Freigabeaufgabe aus und blockiert nichts. Die Liste gehört zur Sicht der Geschäftsführung und erscheint nicht in Annas Dashboard. Anforderungen: ANF-REP-025, ANF-DASH-001, ANF-ORG-002.
+
 ## INT – Schnittstellen
 
 ### SZ-INT-001 – Excel prüfen, korrigieren und abschließen
 
-**Ausgangsdaten:** Formatvorschlag GR-INT-001 für dieses Szenario zugrunde gelegt. `demo-meldungen.xlsx`, Blatt `Meldungen`, Zeile 2: Referenz `X-001`, Nord, Haustechnik, Beschreibung „Lüftung defekt“. Zeile 3: Terminänderung für einen Anna-Auftrag mit Vorgangs-/Schrittreferenz, `Feld` = Termin und `Neuer_Wert` = 05.11.2026 14:00, versehentlich 05.11. statt 06.11. Zeile 4: unerwünschte Beschreibungsänderung an einem eigenen Vorgang.
+**Ausgangsdaten:** Format nach GR-INT-001 (Formatversion 1). `demo-meldungen.xlsx`, Blatt `Meldungen`, Zeile 2: Referenz `X-001`, Nord, Haustechnik, Beschreibung „Lüftung defekt“. Zeile 3: Terminänderung für einen Anna-Auftrag mit Vorgangs-/Schrittreferenz, `Feld` = Termin und `Neuer_Wert` = 05.11.2026 14:00, versehentlich 05.11. statt 06.11. Zeile 4: unerwünschte Beschreibungsänderung an einem eigenen Vorgang.
 
 **Aktion:** Anna startet Import auf Abruf, prüft jede Fundstelle, korrigiert den Termin auf 06.11.2026 14:00, wählt Zeile 4 ab und betätigt „Einlesen abschließen“.
 
@@ -288,7 +304,7 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Ausgangsdaten:** `D-WEST-01`, Angebote offen, geeignetes `A-W1` 5.400 €, keine Kosten, Auswahl, Mail oder Auftrag.
 
-**Aktion:** Anna wählt fest aus. Sie bearbeitet den automatischen Entwurf mit Empfänger `auftrag@demo-service.example`, Betreff und Inhalt. Danach bestätigt sie das Absenden; erfolgreicher Versand wird eindeutig zurückgemeldet.
+**Aktion:** Anna wählt fest aus. Der automatische Entwurf ist mit der Anbieter-Mailadresse von `A-W1` vorbelegt; sie ändert den Empfänger auf `auftrag@demo-service.example` und bearbeitet Betreff und Inhalt. Danach bestätigt sie das Absenden; erfolgreicher Versand wird eindeutig zurückgemeldet.
 
 **Erwartet:** Auswahl erteilt Verantwortlichenfreigabe, setzt Angebot ausgewählt und erzeugt ohne separaten Befehl genau einen Entwurf. Vor erfolgreichem Versand noch kein Auftrag, auch nicht durch bloße Versandbestätigung. Erfolgsnachweis setzt automatisch Angebot ausgewählt → Beauftragt und dokumentiert genau einen Auftrag, eine verknüpfte Nachricht und Kosten 5.400 €. Anforderungen: ANF-INT-009, ANF-INT-010, ANF-REP-004, ANF-REP-012.
 
@@ -308,13 +324,13 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Erwartet:** Bloße Behauptungen erzeugen keine Auswahl, Freigabe, Erteilung oder Erfolgsbestätigung. Geprüfte eindeutige Erklärung Claras kann als tatsächlich erteilte Freigabe mit Quelle erfasst werden, erzeugt selbst aber keine verbindliche Auswahl, Auftragsmail oder Beauftragung. Erst Annas anschließende feste Auswahl setzt Angebot ausgewählt und erzeugt den Entwurf. Anforderungen: ANF-INT-005, ANF-REP-006, ANF-HIST-001.
 
-### SZ-INT-007 – Teilübernahme und Rückstellung (bedingt)
+### SZ-INT-007 – Teilübernahme und Rückstellung
 
-**Ausgangsdaten:** Vorschlag GR-INT-003 bestätigt. Im selben Import eine vollständige eigene Nord-Meldung und eine zweite Meldung ohne bestimmbaren Standort; keine Abhängigkeit zwischen ihnen.
+**Ausgangsdaten:** Im selben Import eine vollständige eigene Nord-Meldung und eine zweite Meldung für West, deren Themenbereich nicht erkennbar ist; keine Abhängigkeit zwischen ihnen.
 
-**Aktion:** Anna bestätigt die erste, stellt die zweite zurück und schließt das Einlesen ab. Später wird die zweite Meldung als West/Haustechnik geklärt und bestätigt.
+**Aktion:** Anna bestätigt die erste, stellt die zweite zurück und schließt das Einlesen ab. Später nimmt Anna, die für West zuständig ist, die zweite Meldung als Klärungsfall zu sich, legt den Themenbereich Haustechnik fest und bestätigt sie.
 
-**Erwartet:** Erst nur Nord-Vorgang; zweiter Vorschlag samt Quelle dauerhaft bearbeitbar. Später eigener West-Vorgang ohne doppelte Nord-Anlage. Bei einem unvollständigen zusammengehörigen Vorschlagsbündel erfolgt keine ungültige Teilanlage. Anforderungen: ANF-INT-004, ANF-ORG-004, ANF-INT-003.
+**Erwartet:** Erst nur Nord-Vorgang; der zweite Vorschlag samt Quelle bleibt dauerhaft bearbeitbar und ist bis zur Übernahme als Klärungsfall für alle sichtbar. Später eigener West-Vorgang mit Anna als Verantwortlicher ohne doppelte Nord-Anlage. Bei einem unvollständigen zusammengehörigen Vorschlagsbündel erfolgt keine ungültige Teilanlage. Anforderungen: ANF-INT-004, ANF-ORG-004, ANF-ORG-005, ANF-INT-003.
 
 ### SZ-INT-008 – Verspätete Information setzt keinen neueren Stand zurück
 
@@ -346,7 +362,7 @@ Gemeinsame Organisation: Matrix im [Fachkontext](fachkontext.md), Geschäftsfüh
 
 **Ausgangsdaten:** `demo-mail-200` enthält in Absatz 1 eine Nord-Meldung und in Absatz 2 eine West-Meldung, beide Haustechnik. `D-NORD-01` durchläuft anschließend Bewertung, Auswahl, Freigabe, Beauftragung, Terminänderung, Durchführung, erfolgloses Ergebnis, Nachbesserung und Abschluss.
 
-**Aktion:** Anna ordnet beide Meldungen getrennt zu und bestätigt die jeweiligen fachlichen Handlungen; Clara entscheidet eine erforderliche Folgefreigabe. Danach die Historie prüfen.
+**Aktion:** Anna ordnet beide Meldungen getrennt zu und bestätigt die jeweiligen fachlichen Handlungen. Danach die Historie prüfen.
 
 **Erwartet:** Zwei getrennte Meldungszuordnungen zur selben erhaltenen Originalmail. Für jedes relevante Ereignis: Erfassungszeit, Person und damalige Rolle, Objekt/Feld, alter/neuer Wert, Quelle/Fundstelle oder manuelle Aktion, gegebenenfalls abweichende Fachzeit. Ergebnisgründe, Vormerkungen, verbindliche Auswahl, automatischer Mailentwurf und Versand sind getrennt nachvollziehbar. Status-, Angebots-, Freigabe-, Auftrags-, Termin-, Ergebnis- und Nachbesserungskette bleiben erhalten. Anforderungen: ANF-HIST-001, ANF-HIST-002, ANF-DASH-003.
 
