@@ -27,6 +27,12 @@ export const ABLEHNUNGSGRUENDE = {
   PFLICHTANGABE_FEHLT: 'Eine Pflichtangabe fehlt.',
   UNGUELTIGER_UEBERGANG: 'Dieser Statuswechsel ist im aktuellen Status nicht vorgesehen.',
   ZUSTAENDIGKEIT_UNKLAR: 'Für diese Kombination aus Standort und Themenbereich ist keine Zuständigkeit festgelegt.',
+  UNGUELTIGE_EINGABE: 'Eine Angabe ist ungültig.',
+  IM_STATUS_NICHT_MOEGLICH: 'Diese Aktion ist im aktuellen Status des Vorgangs nicht möglich.',
+  SCHRITT_UNBEKANNT: 'Der Reparaturschritt gehört nicht zu diesem Vorgang.',
+  NICHT_AKTUELLER_SCHRITT: 'Angebote früherer Schritte werden nicht mehr bewertet.',
+  ANGEBOT_ABGELEHNT: 'Das Angebot ist bereits abgelehnt; die Bewertung ist abgeschlossen.',
+  ABLEHNUNG_NUR_UNGEEIGNET: 'Abgelehnt werden kann nur ein als ungeeignet bewertetes Angebot, und nur mit Begründung.',
 } as const;
 export type Ablehnungsgrund = keyof typeof ABLEHNUNGSGRUENDE;
 

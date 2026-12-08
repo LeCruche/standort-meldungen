@@ -1,6 +1,6 @@
 # Technischer Umsetzungsplan
 
-**Stand:** 08.12.2026 · **Status:** in Umsetzung, P0 abgeschlossen; alle Entscheidungen für den Prototyp getroffen · **Grundlage:** fachliche Spezifikation in diesem Repository
+**Stand:** 08.12.2026 · **Status:** in Umsetzung, P0 und P1 abgeschlossen; alle Entscheidungen für den Prototyp getroffen · **Grundlage:** fachliche Spezifikation in diesem Repository
 
 Dieser Plan übersetzt die fachliche Spezifikation in Architektur, Datenhaltung, Umsetzungsreihenfolge und Teststrategie. Er wiederholt keine Regeln, sondern verweist auf ihre IDs (`GR-*`, `ANF-*`, `SZ-*`, `T-*`, `O-*`). Neu hinzu kommen technische Entscheidungen (`TE-*`) und technische Festlegungen (`TK-*`). Fachlich maßgeblich bleiben die [Geschäftsregeln](geschaeftsregeln.md): Bei Widersprüchen gilt die Spezifikation, und dieser Plan wird angepasst.
 
@@ -117,6 +117,10 @@ Das [fachliche Datenmodell](datenmodell.md) wird nahezu eins zu eins als Tabelle
 - Die Rolle wird an jeder Aktion und Entscheidung als damaliger Wert gespeichert, nicht nur an der Person (GR-ORG-003).
 - Belege, die bei manueller Erfassung hochgeladen werden, speichert die Anwendung als Quelle der Art „manueller Beleg“. Die Handlung selbst bleibt eine manuelle Aktion.
 - Statuswechsel tragen ihre Übergangs-ID in der Historie. Tests und Detailansicht können dadurch „über T-18“ nachweisen.
+- Mit der Anlage eines Vorgangs entsteht Schritt 1; seine Leistungsbeschreibung ist zunächst die Vorgangsbeschreibung. Der aktuelle Schritt ist der mit der höchsten Nummer.
+- Angebote tragen eine Referenz je Vorgang. Ohne Eingabe vergibt die Anwendung `A-1`, `A-2` usw.; eine vergebene Referenz wird abgelehnt. Ein zusammengesetzter Fremdschlüssel (Schritt, Vorgang) stellt sicher, dass ein Angebot nur einem Schritt desselben Vorgangs gehört.
+- „Angebote anfordern“ ist ein Historienereignis am Schritt ohne eigenes Objekt; die Anfrage selbst geschieht außerhalb der Plattform (GR-REP-009). Belege zu Angeboten werden mit den Quellen in P7 angehängt.
+- Aktionen tragen eine fortlaufende Laufnummer. Eine Aktion entsteht erst mit ihrem ersten Historieneintrag, also nach den Sperren des Befehls; so entspricht die Reihenfolge der Historie auch bei gleicher Erfassungszeit der tatsächlichen Reihenfolge.
 - Die Vorgangsfreigabe wird nicht gespeichert, sondern aus der frühesten verbindlichen Auswahl beziehungsweise direkten Beauftragung mit Freigabebezug abgeleitet (Sicht `vorgang_freigabe`). Ausgangswert, Mehrkosten und Kostenabweichung ebenfalls (Sicht `kostenabweichung`). Es gibt keine Leistungsumfang-Tabelle: Der Umfang ist ein Textfeld (O-01).
 
 ## 5. Fachlicher Kern
@@ -426,6 +430,7 @@ Beim Übersetzen in Code sind Lücken in der Spezifikation aufgefallen. Sie sind
 | TK-07 | Wird die Beendigung eines aktiven Auftrags eigenständig oder zusammen mit der Stornierung dokumentiert? | **Festlegung im Plan.** Zusammen im Stornierungsdialog; ohne Beendigungsnachweis wird die Stornierung abgelehnt (SZ-REP-014). So entsteht kein Zustand „Beauftragt ohne aktiven Auftrag“. | P5 |
 | TK-08 | Kann eine Direktreparatur auch in Angebote offen, Angebot ausgewählt oder Beauftragt erfasst werden? | **Festlegung im Plan.** Nein. Das Statusmodell sieht sie nur aus Offen (T-02) und in Ergebnis prüfen vor; andere Fälle werden abgelehnt. | P5 |
 | TK-09 | Wer sieht und bestätigt Importvorschläge, die eindeutig einer anderen Person zugeordnet sind? | **Festlegung im Plan** (folgt aus GR-ORG-001 und GR-ORG-002). Nur die zuständige Person sieht und bestätigt den Vorschlag, auch wenn eine andere Person den Import gestartet hat. Die importierende Person sieht die Originalquelle, aber nicht den Vorschlag. | P7 |
+| TK-10 | Kann ein abgelehntes Angebot neu bewertet werden? | **Festlegung im Plan.** Nein. Die Ablehnung schließt die Bewertung des Angebots ab; Bewertung und Ablehnung bleiben in der Historie. Ein Eingangszeitpunkt in der Zukunft wird abgelehnt. | P1 |
 
 ### Stand der Fachentscheidungen
 
@@ -464,5 +469,6 @@ Eine Phase gilt als fertig, wenn
 ## 15. Nächste Schritte
 
 1. ~~P0 umsetzen~~ – abgeschlossen am 08.12.2026: Projektgerüst, PostgreSQL lokal und in der CI, Grundschema mit Triggern, Seed, Personenwahl, Demo-Uhr, Unit of Work mit Historie und Anfragekennung, Sichtbarkeitsfunktion, Szenario-Harness, Rückverfolgbarkeitsprüfung, Architekturtest. Die Builder-Methoden für Ausgangsdaten entstehen mit den Befehlen ab P1, weil sie dieselben Befehle verwenden.
-2. P1 umsetzen, danach Phase für Phase fortfahren (Abschnitt 11) und nach jeder Phase die zugeordneten Szenarien prüfen.
-3. Zeigt sich beim Umsetzen eine Lücke, wird sie entschieden und in Spezifikation und Plan nachgetragen, bevor weitergebaut wird.
+2. ~~P1 umsetzen~~ – abgeschlossen am 08.12.2026: Vorgangsanlage mit Zuständigkeit und Schritt 1, Angebote anfordern und erfassen (T-03), Bewertung und Ablehnung (TK-10), Detailseite mit Schritten, Angeboten und Historie, Rechte-Negativtests für jeden Befehl, SZ-REP-001 grün; Playwright-Pfad für Anlage, Angebot und fremden Detailaufruf.
+3. P2 umsetzen, danach Phase für Phase fortfahren (Abschnitt 11) und nach jeder Phase die zugeordneten Szenarien prüfen.
+4. Zeigt sich beim Umsetzen eine Lücke, wird sie entschieden und in Spezifikation und Plan nachgetragen, bevor weitergebaut wird.

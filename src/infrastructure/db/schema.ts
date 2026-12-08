@@ -6,8 +6,10 @@
  */
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -15,6 +17,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -106,12 +109,75 @@ export const referenzZaehler = pgTable('referenz_zaehler', {
   letzteNummer: integer('letzte_nummer').notNull().default(0),
 });
 
+// ---------------------------------------------------------------- Reparaturschritt und Angebot (GR-REP-002, GR-REP-003, GR-REP-009)
+
+export const reparaturschritt = pgTable(
+  'reparaturschritt',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    vorgangId: uuid('vorgang_id')
+      .notNull()
+      .references(() => vorgang.id),
+    nummer: integer('nummer').notNull(),
+    leistungsbeschreibung: text('leistungsbeschreibung').notNull(),
+    vorherigerSchrittId: uuid('vorheriger_schritt_id'),
+    angelegtAm: zeit('angelegt_am').notNull(),
+  },
+  (t) => [
+    unique('reparaturschritt_nummer').on(t.vorgangId, t.nummer),
+    /** Ziel des zusammengesetzten Fremdschlüssels von Angeboten: Schritt und Vorgang passen zusammen. */
+    unique('reparaturschritt_vorgang').on(t.id, t.vorgangId),
+    foreignKey({ name: 'reparaturschritt_vorheriger', columns: [t.vorherigerSchrittId, t.vorgangId], foreignColumns: [t.id, t.vorgangId] }),
+    check('reparaturschritt_nummer_positiv', sql`${t.nummer} >= 1`),
+    check('reparaturschritt_beschreibung', sql`length(trim(${t.leistungsbeschreibung})) > 0`),
+  ],
+);
+
+export const angebot = pgTable(
+  'angebot',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    vorgangId: uuid('vorgang_id').notNull(),
+    schrittId: uuid('schritt_id').notNull(),
+    referenz: text('referenz').notNull(),
+    anbieter: text('anbieter').notNull(),
+    /** Pflicht (TK-01): vorbelegter Empfänger der Auftragsmail. */
+    anbieterMail: text('anbieter_mail').notNull(),
+    leistungsumfang: text('leistungsumfang').notNull(),
+    betragCent: bigint('betrag_cent', { mode: 'number' }).notNull(),
+    eingangsweg: text('eingangsweg').notNull(),
+    /** Fachlicher Eingang beim Verantwortlichen, getrennt von der Erfassung (GR-HIST-001). */
+    eingangAm: zeit('eingang_am').notNull(),
+    erfasstAm: zeit('erfasst_am').notNull(),
+    bewertung: text('bewertung').notNull().default('UNGEPRUEFT'),
+    abgelehnt: boolean('abgelehnt').notNull().default(false),
+    ablehnungsgrund: text('ablehnungsgrund'),
+  },
+  (t) => [
+    foreignKey({ name: 'angebot_schritt', columns: [t.schrittId, t.vorgangId], foreignColumns: [reparaturschritt.id, reparaturschritt.vorgangId] }),
+    unique('angebot_referenz').on(t.vorgangId, t.referenz),
+    index('angebot_schritt_idx').on(t.schrittId),
+    check('angebot_bewertung', sql`${t.bewertung} in ('UNGEPRUEFT', 'GEEIGNET', 'UNGEEIGNET')`),
+    check('angebot_eingangsweg', sql`${t.eingangsweg} in ('MAIL', 'TELEFON', 'DATEI', 'SONSTIGES')`),
+    check('angebot_betrag', sql`${t.betragCent} >= 0`),
+    check('angebot_mail', sql`${t.anbieterMail} ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]{2,}$'`),
+    check('angebot_pflichttexte', sql`length(trim(${t.anbieter})) > 0 and length(trim(${t.leistungsumfang})) > 0`),
+    check(
+      'angebot_ablehnung',
+      sql`(${t.abgelehnt} and ${t.bewertung} = 'UNGEEIGNET' and length(trim(coalesce(${t.ablehnungsgrund}, ''))) > 0)
+          or (not ${t.abgelehnt} and ${t.ablehnungsgrund} is null)`,
+    ),
+  ],
+);
+
 // ---------------------------------------------------------------- Aktion und Historie (GR-HIST-001 bis GR-HIST-003)
 
 export const aktion = pgTable(
   'aktion',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    /** Fortlaufende Nummer: eindeutige Reihenfolge auch bei gleicher Erfassungszeit. */
+    laufnummer: bigint('laufnummer', { mode: 'number' }).generatedAlwaysAsIdentity().notNull().unique(),
     typ: text('typ').notNull(),
     personId: text('person_id')
       .notNull()

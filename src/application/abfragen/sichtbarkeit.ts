@@ -135,6 +135,6 @@ export async function historieFuer(
     .innerJoin(aktion, eq(aktion.id, historieneintrag.aktionId))
     .innerJoin(person, eq(person.id, aktion.personId))
     .where(eq(historieneintrag.vorgangId, v.id))
-    .orderBy(asc(aktion.erfasstAm), asc(historieneintrag.aktionId), asc(historieneintrag.position));
+    .orderBy(asc(aktion.laufnummer), asc(historieneintrag.position));
   return zeilen as Historienzeile[];
 }

@@ -34,8 +34,8 @@ jobs:
       DATABASE_URL: postgres://reparatur:reparatur@localhost:5432/reparatur
       TEST_ADMIN_DATABASE_URL: postgres://reparatur:reparatur@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: 22
           cache: npm
@@ -54,3 +54,15 @@ jobs:
         run: npm run trace
       - name: Build
         run: npm run build
+      - name: Browser für Ende-zu-Ende-Tests
+        run: npx playwright install --with-deps chromium
+      - name: Ende-zu-Ende (Playwright)
+        run: npm run e2e
+        env:
+          E2E_DATABASE_URL: postgres://reparatur:reparatur@localhost:5432/reparatur
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: playwright-ergebnisse
+          path: test-results/
+          retention-days: 7

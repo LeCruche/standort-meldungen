@@ -49,7 +49,7 @@ export async function weltErzeugen(startzeit: Date = STARTZEIT): Promise<Welt> {
         .from(historieneintrag)
         .innerJoin(aktion, eq(aktion.id, historieneintrag.aktionId))
         .where(eq(historieneintrag.vorgangId, vorgangId))
-        .orderBy(asc(aktion.erfasstAm), asc(historieneintrag.aktionId), asc(historieneintrag.position));
+        .orderBy(asc(aktion.laufnummer), asc(historieneintrag.position));
       return zeilen.map((z) => ({ ...z.historieneintrag, aktion: z.aktion }));
     },
     async durchlaufeneUebergaenge() {

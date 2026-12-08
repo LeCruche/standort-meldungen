@@ -61,11 +61,17 @@ export class UnitOfWork {
   private readonly geaenderteVorgaenge = new Set<string>();
   private readonly neueVorgaenge = new Set<string>();
 
+  private aktionId: string | undefined;
+
+  /**
+   * Die Aktion entsteht erst mit dem ersten Historieneintrag, also nach den Sperren des Befehls.
+   * So entspricht ihre Laufnummer der tatsächlichen Reihenfolge der Änderungen am Vorgang.
+   */
   constructor(
     readonly tx: Transaktion,
     readonly akteur: Akteur,
     readonly zeit: Date,
-    private readonly aktionId: string,
+    private readonly aktionAnlegen: () => Promise<string>,
   ) {}
 
   // ------------------------------------------------------------ Vorgang
@@ -212,6 +218,7 @@ export class UnitOfWork {
    * ohne Feld (z. B. „Klärungsfall übernommen“ mit Bezug, aber ohne Wertänderung).
    */
   async protokolliere(eintrag: Protokolleintrag): Promise<void> {
+    this.aktionId ??= await this.aktionAnlegen();
     const basis = {
       aktionId: this.aktionId,
       objektTyp: eintrag.objektTyp,
@@ -279,19 +286,20 @@ export async function befehlAusfuehren<T>(
         }
       }
 
-      const [a] = await tx
-        .insert(aktion)
-        .values({
-          typ: aufruf.befehl,
-          personId: aufruf.akteur.personId,
-          rolle: aufruf.akteur.rolle,
-          herkunft: aufruf.herkunft ?? 'MANUELL',
-          erfasstAm: zeit,
-          anfrageKennung: aufruf.anfrageKennung ?? null,
-        })
-        .returning({ id: aktion.id });
-
-      const uow = new UnitOfWork(tx, aufruf.akteur, zeit, a!.id);
+      const uow = new UnitOfWork(tx, aufruf.akteur, zeit, async () => {
+        const [a] = await tx
+          .insert(aktion)
+          .values({
+            typ: aufruf.befehl,
+            personId: aufruf.akteur.personId,
+            rolle: aufruf.akteur.rolle,
+            herkunft: aufruf.herkunft ?? 'MANUELL',
+            erfasstAm: zeit,
+            anfrageKennung: aufruf.anfrageKennung ?? null,
+          })
+          .returning({ id: aktion.id });
+        return a!.id;
+      });
       const ergebnis = await arbeit(uow);
       if (!ergebnis.ok) throw new Abbruch(ergebnis);
       await uow.abschliessen();

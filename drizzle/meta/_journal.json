@@ -15,6 +15,20 @@
       "when": 1796761190363,
       "tag": "0001_grundinvarianten",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796765237351,
+      "tag": "0002_schritte_und_angebote",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796765924197,
+      "tag": "0003_aktion_laufnummer",
+      "breakpoints": true
     }
   ]
 }

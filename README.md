@@ -52,6 +52,7 @@ npm run dev                     # http://localhost:3000
 | --- | --- |
 | `npm test` | Domänen-, Invarianten-, Anwendungs- und Szenariotests; jeder Test erhält eine eigene Datenbank |
 | `npm run check` | Typen, Lint, Architekturgrenzen, Tests und Rückverfolgbarkeit wie in der CI |
+| `npm run e2e` | Ende-zu-Ende-Tests im Browser (Playwright) gegen die Datenbank `reparatur_e2e`; einmalig `npx playwright install chromium` |
 | `npm run trace` | Rückverfolgbarkeit: Anforderungen, Szenarien, Phasen und durchlaufene Übergänge |
 | `npm run db:reset` | Demo auf den Seed-Zustand zurücksetzen (auch auf der Seite „Demo“) |
 | `npm run db:generate` | Migration aus geändertem Schema erzeugen |

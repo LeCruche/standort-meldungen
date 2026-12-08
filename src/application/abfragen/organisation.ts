@@ -40,6 +40,8 @@ export async function zustaendigkeitsmatrix(kontext: Kontext): Promise<Zustaendi
 }
 
 export interface MatrixZeile {
+  readonly standortId: string;
+  readonly themenbereichId: string;
   readonly standort: string;
   readonly themenbereich: string;
   readonly person: string;
@@ -49,6 +51,8 @@ export interface MatrixZeile {
 export async function zustaendigkeitenAnzeigen(kontext: Kontext): Promise<MatrixZeile[]> {
   return kontext.db
     .select({
+      standortId: standort.id,
+      themenbereichId: themenbereich.id,
       standort: standort.name,
       themenbereich: themenbereich.name,
       person: person.anzeigename,

@@ -166,3 +166,25 @@ describe('Datenbankzustand nach Befehlen', () => {
     expect(zeile!.version).toBe(1);
   });
 });
+
+describe('Reihenfolge der Historie', () => {
+  test('Aktionen mit gleicher Erfassungszeit behalten ihre tatsächliche Reihenfolge', async () => {
+    const v = await rohVorgangAnlegen(w, anna, { standortId: 'NORD', themenbereichId: 'HAUSTECHNIK' });
+    for (const beschreibung of ['eins', 'zwei', 'drei', 'vier', 'fünf']) {
+      await befehlAusfuehren(w, { akteur: anna, befehl: 'TEST' }, async (uow) => {
+        const g = await uow.vorgangSperren(v.id);
+        if (!g.ok) return g;
+        await uow.vorgangAendern(g.wert, { beschreibung });
+        return erfolg(null);
+      });
+    }
+    const werte = (await w.historie(v.id)).filter((h) => h.ereignisart === 'GEAENDERT').map((h) => h.neuerWert);
+    expect(werte).toEqual(['eins', 'zwei', 'drei', 'vier', 'fünf']);
+  });
+
+  test('ein Befehl ohne Änderung hinterlässt keine leere Aktion', async () => {
+    const vorher = await anzahl(aktion);
+    await befehlAusfuehren(w, { akteur: anna, befehl: 'TEST' }, async () => erfolg(null));
+    expect(await anzahl(aktion)).toBe(vorher);
+  });
+});

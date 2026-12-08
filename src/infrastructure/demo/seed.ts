@@ -20,7 +20,12 @@ export async function stammdatenAnlegen(db: DbOderTx): Promise<void> {
 
 /** Leert alle fachlichen Daten und stellt den Seed-Zustand her (Demo-Reset, Plan 9). */
 export async function demoZuruecksetzen(db: DbOderTx): Promise<void> {
+  // Alle Tabellen außer den Stammdaten leeren; neue Tabellen späterer Phasen sind automatisch erfasst.
   // TRUNCATE löst keine Zeilentrigger aus; die Historie bleibt im laufenden Betrieb unveränderlich.
-  await db.execute(sql`TRUNCATE historieneintrag, aktion, anfrage, vorgang, referenz_zaehler, demo_einstellung RESTART IDENTITY CASCADE`);
+  const ergebnis = await db.execute<{ tabelle: string }>(sql`
+    SELECT quote_ident(tablename) AS tabelle FROM pg_tables
+    WHERE schemaname = 'public' AND tablename NOT IN ('standort', 'themenbereich', 'person', 'zustaendigkeit')`);
+  const tabellen = ergebnis.rows.map((r) => r.tabelle).join(', ');
+  if (tabellen) await db.execute(sql.raw(`TRUNCATE ${tabellen} RESTART IDENTITY CASCADE`));
   await stammdatenAnlegen(db);
 }

@@ -11,3 +11,5 @@ var/
 test-results/
 playwright-report/
 .DS_Store
+# von `next dev` automatisch erzeugt
+AGENTS.md

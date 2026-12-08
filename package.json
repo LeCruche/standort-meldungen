@@ -21,7 +21,8 @@
     "db:migrate": "tsx scripts/migrieren.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "tsx scripts/demo-reset.ts",
-    "check": "npm run typecheck && npm run lint && npm run arch && npm run test && npm run trace"
+    "check": "npm run typecheck && npm run lint && npm run arch && npm run test && npm run trace",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
@@ -31,6 +32,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.5",
     "@types/pg": "8.23.1",

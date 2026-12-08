@@ -1,0 +1,996 @@
+{
+  "id": "1d0e31f6-9be7-4dfa-8349-d60009718d49",
+  "prevId": "eecc9b00-44f5-477f-9181-f665a26f7405",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.aktion": {
+      "name": "aktion",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "typ": {
+          "name": "typ",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rolle": {
+          "name": "rolle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "herkunft": {
+          "name": "herkunft",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "erfasst_am": {
+          "name": "erfasst_am",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anfrage_kennung": {
+          "name": "anfrage_kennung",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "aktion_person_id_person_id_fk": {
+          "name": "aktion_person_id_person_id_fk",
+          "tableFrom": "aktion",
+          "tableTo": "person",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "aktion_rolle": {
+          "name": "aktion_rolle",
+          "value": "\"aktion\".\"rolle\" in ('GESCHAEFTSFUEHRUNG', 'VERANTWORTLICHE')"
+        },
+        "aktion_herkunft": {
+          "name": "aktion_herkunft",
+          "value": "\"aktion\".\"herkunft\" in ('MANUELL', 'MELDUNG')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.anfrage": {
+      "name": "anfrage",
+      "schema": "",
+      "columns": {
+        "kennung": {
+          "name": "kennung",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "befehl": {
+          "name": "befehl",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ergebnis": {
+          "name": "ergebnis",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "erstellt_am": {
+          "name": "erstellt_am",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "anfrage_person_id_person_id_fk": {
+          "name": "anfrage_person_id_person_id_fk",
+          "tableFrom": "anfrage",
+          "tableTo": "person",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.angebot": {
+      "name": "angebot",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "vorgang_id": {
+          "name": "vorgang_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "schritt_id": {
+          "name": "schritt_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "referenz": {
+          "name": "referenz",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anbieter": {
+          "name": "anbieter",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anbieter_mail": {
+          "name": "anbieter_mail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leistungsumfang": {
+          "name": "leistungsumfang",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "betrag_cent": {
+          "name": "betrag_cent",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eingangsweg": {
+          "name": "eingangsweg",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eingang_am": {
+          "name": "eingang_am",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "erfasst_am": {
+          "name": "erfasst_am",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bewertung": {
+          "name": "bewertung",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'UNGEPRUEFT'"
+        },
+        "abgelehnt": {
+          "name": "abgelehnt",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "ablehnungsgrund": {
+          "name": "ablehnungsgrund",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "angebot_schritt_idx": {
+          "name": "angebot_schritt_idx",
+          "columns": [
+            {
+              "expression": "schritt_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "angebot_schritt": {
+          "name": "angebot_schritt",
+          "tableFrom": "angebot",
+          "tableTo": "reparaturschritt",
+          "columnsFrom": [
+            "schritt_id",
+            "vorgang_id"
+          ],
+          "columnsTo": [
+            "id",
+            "vorgang_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "angebot_referenz": {
+          "name": "angebot_referenz",
+          "nullsNotDistinct": false,
+          "columns": [
+            "vorgang_id",
+            "referenz"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "angebot_bewertung": {
+          "name": "angebot_bewertung",
+          "value": "\"angebot\".\"bewertung\" in ('UNGEPRUEFT', 'GEEIGNET', 'UNGEEIGNET')"
+        },
+        "angebot_eingangsweg": {
+          "name": "angebot_eingangsweg",
+          "value": "\"angebot\".\"eingangsweg\" in ('MAIL', 'TELEFON', 'DATEI', 'SONSTIGES')"
+        },
+        "angebot_betrag": {
+          "name": "angebot_betrag",
+          "value": "\"angebot\".\"betrag_cent\" >= 0"
+        },
+        "angebot_mail": {
+          "name": "angebot_mail",
+          "value": "\"angebot\".\"anbieter_mail\" ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]{2,}$'"
+        },
+        "angebot_pflichttexte": {
+          "name": "angebot_pflichttexte",
+          "value": "length(trim(\"angebot\".\"anbieter\")) > 0 and length(trim(\"angebot\".\"leistungsumfang\")) > 0"
+        },
+        "angebot_ablehnung": {
+          "name": "angebot_ablehnung",
+          "value": "(\"angebot\".\"abgelehnt\" and \"angebot\".\"bewertung\" = 'UNGEEIGNET' and length(trim(coalesce(\"angebot\".\"ablehnungsgrund\", ''))) > 0)\n          or (not \"angebot\".\"abgelehnt\" and \"angebot\".\"ablehnungsgrund\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.demo_einstellung": {
+      "name": "demo_einstellung",
+      "schema": "",
+      "columns": {
+        "schluessel": {
+          "name": "schluessel",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "wert": {
+          "name": "wert",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.historieneintrag": {
+      "name": "historieneintrag",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "aktion_id": {
+          "name": "aktion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objekt_typ": {
+          "name": "objekt_typ",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objekt_id": {
+          "name": "objekt_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vorgang_id": {
+          "name": "vorgang_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "feld": {
+          "name": "feld",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alter_wert": {
+          "name": "alter_wert",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "neuer_wert": {
+          "name": "neuer_wert",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ereignisart": {
+          "name": "ereignisart",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uebergang_id": {
+          "name": "uebergang_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fachzeit": {
+          "name": "fachzeit",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "korrektur_von": {
+          "name": "korrektur_von",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "historie_vorgang_idx": {
+          "name": "historie_vorgang_idx",
+          "columns": [
+            {
+              "expression": "vorgang_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "historie_objekt_idx": {
+          "name": "historie_objekt_idx",
+          "columns": [
+            {
+              "expression": "objekt_typ",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "objekt_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "historieneintrag_aktion_id_aktion_id_fk": {
+          "name": "historieneintrag_aktion_id_aktion_id_fk",
+          "tableFrom": "historieneintrag",
+          "tableTo": "aktion",
+          "columnsFrom": [
+            "aktion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "historieneintrag_vorgang_id_vorgang_id_fk": {
+          "name": "historieneintrag_vorgang_id_vorgang_id_fk",
+          "tableFrom": "historieneintrag",
+          "tableTo": "vorgang",
+          "columnsFrom": [
+            "vorgang_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "historie_uebergang": {
+          "name": "historie_uebergang",
+          "value": "\"historieneintrag\".\"uebergang_id\" is null or \"historieneintrag\".\"uebergang_id\" ~ '^T-(0[1-9]|1[0-9]|2[01])$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.person": {
+      "name": "person",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "anzeigename": {
+          "name": "anzeigename",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rolle": {
+          "name": "rolle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "demodaten": {
+          "name": "demodaten",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "person_rolle": {
+          "name": "person_rolle",
+          "value": "\"person\".\"rolle\" in ('GESCHAEFTSFUEHRUNG', 'VERANTWORTLICHE')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.referenz_zaehler": {
+      "name": "referenz_zaehler",
+      "schema": "",
+      "columns": {
+        "standort_id": {
+          "name": "standort_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "letzte_nummer": {
+          "name": "letzte_nummer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "referenz_zaehler_standort_id_standort_id_fk": {
+          "name": "referenz_zaehler_standort_id_standort_id_fk",
+          "tableFrom": "referenz_zaehler",
+          "tableTo": "standort",
+          "columnsFrom": [
+            "standort_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.reparaturschritt": {
+      "name": "reparaturschritt",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "vorgang_id": {
+          "name": "vorgang_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nummer": {
+          "name": "nummer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leistungsbeschreibung": {
+          "name": "leistungsbeschreibung",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vorheriger_schritt_id": {
+          "name": "vorheriger_schritt_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "angelegt_am": {
+          "name": "angelegt_am",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "reparaturschritt_vorgang_id_vorgang_id_fk": {
+          "name": "reparaturschritt_vorgang_id_vorgang_id_fk",
+          "tableFrom": "reparaturschritt",
+          "tableTo": "vorgang",
+          "columnsFrom": [
+            "vorgang_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "reparaturschritt_vorheriger": {
+          "name": "reparaturschritt_vorheriger",
+          "tableFrom": "reparaturschritt",
+          "tableTo": "reparaturschritt",
+          "columnsFrom": [
+            "vorheriger_schritt_id",
+            "vorgang_id"
+          ],
+          "columnsTo": [
+            "id",
+            "vorgang_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "reparaturschritt_nummer": {
+          "name": "reparaturschritt_nummer",
+          "nullsNotDistinct": false,
+          "columns": [
+            "vorgang_id",
+            "nummer"
+          ]
+        },
+        "reparaturschritt_vorgang": {
+          "name": "reparaturschritt_vorgang",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "vorgang_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "reparaturschritt_nummer_positiv": {
+          "name": "reparaturschritt_nummer_positiv",
+          "value": "\"reparaturschritt\".\"nummer\" >= 1"
+        },
+        "reparaturschritt_beschreibung": {
+          "name": "reparaturschritt_beschreibung",
+          "value": "length(trim(\"reparaturschritt\".\"leistungsbeschreibung\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.standort": {
+      "name": "standort",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "standort_name_unique": {
+          "name": "standort_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.themenbereich": {
+      "name": "themenbereich",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "themenbereich_name_unique": {
+          "name": "themenbereich_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.vorgang": {
+      "name": "vorgang",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "referenz": {
+          "name": "referenz",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "standort_id": {
+          "name": "standort_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "themenbereich_id": {
+          "name": "themenbereich_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verantwortlich_id": {
+          "name": "verantwortlich_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "beschreibung": {
+          "name": "beschreibung",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "storno_ausgangsstatus": {
+          "name": "storno_ausgangsstatus",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "angelegt_am": {
+          "name": "angelegt_am",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "vorgang_verantwortlich_idx": {
+          "name": "vorgang_verantwortlich_idx",
+          "columns": [
+            {
+              "expression": "verantwortlich_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "vorgang_standort_id_standort_id_fk": {
+          "name": "vorgang_standort_id_standort_id_fk",
+          "tableFrom": "vorgang",
+          "tableTo": "standort",
+          "columnsFrom": [
+            "standort_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "vorgang_themenbereich_id_themenbereich_id_fk": {
+          "name": "vorgang_themenbereich_id_themenbereich_id_fk",
+          "tableFrom": "vorgang",
+          "tableTo": "themenbereich",
+          "columnsFrom": [
+            "themenbereich_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "vorgang_verantwortlich_id_person_id_fk": {
+          "name": "vorgang_verantwortlich_id_person_id_fk",
+          "tableFrom": "vorgang",
+          "tableTo": "person",
+          "columnsFrom": [
+            "verantwortlich_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vorgang_referenz_unique": {
+          "name": "vorgang_referenz_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "referenz"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "vorgang_status": {
+          "name": "vorgang_status",
+          "value": "\"vorgang\".\"status\" in ('OFFEN', 'ANGEBOTE_OFFEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN', 'ABGESCHLOSSEN', 'STORNIERT')"
+        },
+        "vorgang_storno_ausgangsstatus": {
+          "name": "vorgang_storno_ausgangsstatus",
+          "value": "(\"vorgang\".\"status\" = 'STORNIERT') = (\"vorgang\".\"storno_ausgangsstatus\" is not null)\n          and (\"vorgang\".\"storno_ausgangsstatus\" is null or \"vorgang\".\"storno_ausgangsstatus\" in ('OFFEN', 'ANGEBOTE_OFFEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN'))"
+        },
+        "vorgang_beschreibung": {
+          "name": "vorgang_beschreibung",
+          "value": "length(trim(\"vorgang\".\"beschreibung\")) > 0"
+        },
+        "vorgang_version": {
+          "name": "vorgang_version",
+          "value": "\"vorgang\".\"version\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.zustaendigkeit": {
+      "name": "zustaendigkeit",
+      "schema": "",
+      "columns": {
+        "standort_id": {
+          "name": "standort_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "themenbereich_id": {
+          "name": "themenbereich_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "zustaendigkeit_standort_id_standort_id_fk": {
+          "name": "zustaendigkeit_standort_id_standort_id_fk",
+          "tableFrom": "zustaendigkeit",
+          "tableTo": "standort",
+          "columnsFrom": [
+            "standort_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "zustaendigkeit_themenbereich_id_themenbereich_id_fk": {
+          "name": "zustaendigkeit_themenbereich_id_themenbereich_id_fk",
+          "tableFrom": "zustaendigkeit",
+          "tableTo": "themenbereich",
+          "columnsFrom": [
+            "themenbereich_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "zustaendigkeit_person_id_person_id_fk": {
+          "name": "zustaendigkeit_person_id_person_id_fk",
+          "tableFrom": "zustaendigkeit",
+          "tableTo": "person",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "zustaendigkeit_pk": {
+          "name": "zustaendigkeit_pk",
+          "columns": [
+            "standort_id",
+            "themenbereich_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

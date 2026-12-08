@@ -28,7 +28,14 @@ export default async function Uebersicht() {
   return (
     <div className="space-y-8">
       <section>
-        <h1 className="text-2xl font-semibold">{gf ? 'Alle Vorgänge' : 'Meine Vorgänge'}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">{gf ? 'Alle Vorgänge' : 'Meine Vorgänge'}</h1>
+          {!gf && (
+            <Link href="/vorgaenge/neu" className="knopf">
+              Neuer Vorgang
+            </Link>
+          )}
+        </div>
         <p className="mt-1 text-sm text-stone-600">
           {akteur.anzeigename} · {ROLLEN_BEZEICHNUNG[akteur.rolle]}
           {gf
@@ -53,7 +60,7 @@ export default async function Uebersicht() {
             {vorgaenge.length === 0 ? (
               <tr>
                 <td colSpan={6} className="text-stone-500">
-                  Noch keine Vorgänge. Die Erfassung folgt in Phase P1.
+                  Noch keine Vorgänge.
                 </td>
               </tr>
             ) : (

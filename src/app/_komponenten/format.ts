@@ -29,3 +29,21 @@ export function wienerOrtszeitZuUtc(eingabe: string): Date | undefined {
   const ortszeitDesUtc = Date.UTC(wert('year'), wert('month') - 1, wert('day'), wert('hour'), wert('minute'));
   return new Date(alsUtc - (ortszeitDesUtc - alsUtc));
 }
+
+/** Zeitpunkt als Wert für ein `datetime-local`-Feld in Wiener Ortszeit. */
+export function alsWienerOrtszeit(d: Date): string {
+  const teile = new Intl.DateTimeFormat('en-CA', {
+    timeZone: ANZEIGE_ZEITZONE,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(d);
+  const w = (typ: string) => teile.find((p) => p.type === typ)!.value;
+  return `${w('year')}-${w('month')}-${w('day')}T${w('hour')}:${w('minute')}`;
+}
+
+const euroFormat = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' });
+export const formatCent = (betrag: number): string => euroFormat.format(betrag / 100);

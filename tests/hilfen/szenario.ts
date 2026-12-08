@@ -12,6 +12,7 @@
  * - Die Anforderungs-IDs liest das Prüfskript aus den Abnahmeszenarien; der Test nennt nur seine SZ-ID.
  */
 import { test } from 'vitest';
+import { gegebenFuer, type Gegeben } from './gegeben';
 import { aufzeichnen } from './rueckverfolgung';
 import { weltErzeugen, type Vorname, type Welt } from './welt';
 
@@ -19,6 +20,8 @@ export interface SzenarioWerkzeuge {
   readonly welt: Welt;
   /** Akteur zu einem Demo-Vornamen. */
   readonly als: (vorname: Vorname) => ReturnType<Welt['person']>;
+  /** Builder für Ausgangsdaten über dieselben Befehle wie die Oberfläche. */
+  readonly gegeben: Gegeben;
 }
 
 const SZ_ID = /^SZ-(ORG|REP|DASH|INT|HIST)-\d{3}$/;
@@ -28,7 +31,7 @@ export function szenario(id: string, ablauf: (w: SzenarioWerkzeuge) => Promise<v
   test(id, async () => {
     const welt = await weltErzeugen(startzeit);
     try {
-      await ablauf({ welt, als: (vorname) => welt.person(vorname) });
+      await ablauf({ welt, als: (vorname) => welt.person(vorname), gegeben: gegebenFuer(welt) });
       await aufzeichnen({ szenario: id, uebergaenge: await welt.durchlaufeneUebergaenge() });
     } finally {
       await welt.beenden();
