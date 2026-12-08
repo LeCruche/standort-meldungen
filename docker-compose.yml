@@ -1,0 +1,20 @@
+# Lokale PostgreSQL-Datenbank für Rechner mit Docker.
+# Läuft bereits ein lokales PostgreSQL auf Port 5432 (z. B. Homebrew), dieses zuerst stoppen.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: reparatur
+      POSTGRES_PASSWORD: reparatur
+      POSTGRES_DB: reparatur
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reparatur"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:

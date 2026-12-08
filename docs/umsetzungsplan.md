@@ -1,6 +1,6 @@
 # Technischer Umsetzungsplan
 
-**Stand:** 29.11.2026 · **Status:** umsetzungsbereit, alle Entscheidungen für den Prototyp getroffen · **Grundlage:** fachliche Spezifikation in diesem Repository
+**Stand:** 08.12.2026 · **Status:** in Umsetzung, P0 abgeschlossen; alle Entscheidungen für den Prototyp getroffen · **Grundlage:** fachliche Spezifikation in diesem Repository
 
 Dieser Plan übersetzt die fachliche Spezifikation in Architektur, Datenhaltung, Umsetzungsreihenfolge und Teststrategie. Er wiederholt keine Regeln, sondern verweist auf ihre IDs (`GR-*`, `ANF-*`, `SZ-*`, `T-*`, `O-*`). Neu hinzu kommen technische Entscheidungen (`TE-*`) und technische Festlegungen (`TK-*`). Fachlich maßgeblich bleiben die [Geschäftsregeln](geschaeftsregeln.md): Bei Widersprüchen gilt die Spezifikation, und dieser Plan wird angepasst.
 
@@ -19,7 +19,7 @@ Dieser Plan übersetzt die fachliche Spezifikation in Architektur, Datenhaltung,
 | --- | --- | --- | --- |
 | TE-01 | TypeScript durchgängig, Node.js in der aktuellen LTS-Version | Ein Typsystem für Kern, Server und Oberfläche. Status, Ergebnisse und Ablehnungsgründe werden geschlossene Union-Typen; ungültige Werte fallen beim Kompilieren auf. | Python mit Django ist gleich geeignet, falls das Team Python bevorzugt. Architektur und Phasen dieses Plans gelten dann unverändert. |
 | TE-02 | Next.js (App Router), serverseitig gerenderte Seiten, Formulare über Server Actions | Die Anwendung besteht überwiegend aus Formularen, Tabellen und Detailseiten. Rechte werden ausschließlich serverseitig geprüft. | Getrennte Single-Page-App mit REST-API: doppelte Validierung, mehr Aufwand ohne Nutzen für den Prototyp |
-| TE-03 | PostgreSQL mit Drizzle ORM (node-postgres) und versionierten Migrationen; lokal über Docker Compose. *Entschieden am 29.11.2026.* | Dieselbe Datenbank in Entwicklung, Test und Demo-Hosting; mit einem verwalteten PostgreSQL-Dienst ist auch Serverless-Hosting möglich. Partielle Unique-Indizes, CHECK-Bedingungen, Trigger und Zeilensperren sichern Invarianten und gleichzeitige Zugriffe zusätzlich ab. | SQLite: einfacher Start, aber kein dauerhafter Speicher auf Serverless-Hosts und schwächer bei gleichzeitigen Schreibzugriffen |
+| TE-03 | PostgreSQL mit Drizzle ORM (node-postgres) und versionierten Migrationen; lokal über Docker Compose oder ein natives PostgreSQL (z. B. Homebrew) mit denselben Zugangsdaten. *Entschieden am 29.11.2026; lokale Variante ohne Docker am 08.12.2026 ergänzt.* | Dieselbe Datenbank in Entwicklung, Test und Demo-Hosting; mit einem verwalteten PostgreSQL-Dienst ist auch Serverless-Hosting möglich. Partielle Unique-Indizes, CHECK-Bedingungen, Trigger und Zeilensperren sichern Invarianten und gleichzeitige Zugriffe zusätzlich ab. | SQLite: einfacher Start, aber kein dauerhafter Speicher auf Serverless-Hosts und schwächer bei gleichzeitigen Schreibzugriffen |
 | TE-04 | Zustandstabellen mit unveränderlicher Historie, kein Event Sourcing | Abfragen für Übersicht und Export bleiben einfach. Die Vollständigkeit der Historie erzwingt die Unit of Work (Abschnitt 3). | Event Sourcing: hohe Einstiegskomplexität, zusätzliche Projektionen nötig |
 | TE-05 | Beträge als ganze Cent, Freigabegrenze als `> 1.000.000 Cent` | Keine Rundungsfehler an der Grenze von genau 10.000 € (SZ-REP-004) | Gleitkommazahlen |
 | TE-06 | Zeitpunkte in UTC speichern, in Europe/Vienna anzeigen. Fachliche Zeitpunkte als „unsicherer Zeitpunkt“: exakt, Zeitraum oder unbekannt, jeweils mit Kenntnisstand | Erfassungs- und Fachzeit getrennt (GR-HIST-001); Unsicherheit wird ausdrücklich gespeichert, nicht erfunden (GR-REP-021) | Ein einzelnes Datumsfeld je Ereignis |
@@ -76,17 +76,23 @@ src/
   infrastructure/  Drizzle-Schema, Repositories, Excel, Mail-Adapter, Uhr, Belegablage
   app/             Next.js-Seiten und Formulare
   config/          Konstanten wie Freigabegrenze (10.000 €) und Abweichungsschwelle (20 %)
-demo/              Seed-Daten, demo-meldungen.xlsx, mailbox/*.eml
+  infrastructure/demo/  Stammdaten (Personen, Standorte, Themenbereiche, Matrix) und Seed
+drizzle/           versionierte SQL-Migrationen, Trigger als eigene SQL-Migrationen
+demo/              demo-meldungen.xlsx, mailbox/*.eml
 tests/
   domain/          Regel- und Tabellentests
+  invarianten/     Datenbank-Invarianten direkt gegen PostgreSQL
+  application/     Unit of Work, Sichtbarkeit, Uhr
   szenarien/       SZ-*.test.ts, ein Test je Abnahmeszenario
+  hilfen/          Testdatenbanken, Testwelt, Szenario-Harness
   e2e/             Playwright
-scripts/           Rückverfolgbarkeitsprüfung, Demo-Reset
+scripts/           Migration, Seed, Demo-Reset, Rückverfolgbarkeitsprüfung
+projektstand.json  zuletzt abgeschlossene Phase für die Rückverfolgbarkeitsprüfung
 ```
 
 ## 4. Datenhaltung
 
-Das [fachliche Datenmodell](datenmodell.md) wird nahezu eins zu eins als Tabellen umgesetzt. Die Datenbank sichert die wichtigsten Invarianten zusätzlich zur Anwendung ab, damit auch ein Programmierfehler keinen ungültigen Zustand speichern kann.
+Das [fachliche Datenmodell](datenmodell.md) wird nahezu eins zu eins als Tabellen umgesetzt. Jede Phase legt die Tabellen an, die sie braucht, mit einer eigenen Migration; P0 enthält Organisation, `vorgang`, `referenz_zaehler`, `aktion`, `historieneintrag`, `anfrage` (Anfragekennungen) und `demo_einstellung` (Demo-Uhr). Die Datenbank sichert die wichtigsten Invarianten zusätzlich zur Anwendung ab, damit auch ein Programmierfehler keinen ungültigen Zustand speichern kann.
 
 | Tabelle | Wesentliche Felder | Absicherung in der Datenbank | Regeln |
 | --- | --- | --- | --- |
@@ -327,11 +333,11 @@ sequenceDiagram
 | Ebene | Inhalt | Werkzeug |
 | --- | --- | --- |
 | Domänentests | alle 49 Statuspaare, Wächter, Kostenbeispiele, Grenzwerte (10.000,00 € und 10.000,01 €; genau 20 % und 20 % plus 1 Cent), Vorgangsfreigabe, alle vier Ergebnisse der historischen Prüfung, Obergrenzen der Wiederöffnung, nächste Aktion je Tabellenzeile | Vitest |
-| Szenariotests | ein Test je SZ-*, eigene PostgreSQL-Datenbank je Testdatei aus einer migrierten Vorlage (`CREATE DATABASE … TEMPLATE`), feste Uhr. Ausgangsdaten entstehen über Builder, die dieselben Befehle verwenden; dadurch ist jede Ausgangslage gültig. | Vitest |
+| Szenariotests | ein Test je SZ-*, eigene PostgreSQL-Datenbank je Szenario aus einer migrierten Vorlage mit Stammdaten (`CREATE DATABASE … TEMPLATE`), feste Uhr (02.11.2026, 08:00 Wien). Der Harness zeichnet die durchlaufenen Übergänge für die Rückverfolgbarkeitsprüfung auf. Ausgangsdaten entstehen über Builder, die dieselben Befehle verwenden; dadurch ist jede Ausgangslage gültig. | Vitest |
 | Rechte-Negativtests | jeder Befehl als Clara und als fremde verantwortliche Person; jede Abfrage (Übersicht, Detail, Quellen, Historie, Export, Kandidatensuche) als fremde Person; Klärungsfälle: Übernahme nur am eigenen Standort, Übertragung nur durch die Geschäftsführung an Verantwortliche des Standorts | Vitest |
 | Datenbank-Invarianten | partielle Unique-Indizes, CHECK-Bedingungen und Trigger direkt gegen PostgreSQL | Vitest |
 | Ende-zu-Ende | Personenwahl und fremder Detailaufruf; Geschäftsfall `D-NORD-01`; Excel-Import mit Korrektur; Export der gefilterten Übersicht | Playwright |
-| Rückverfolgbarkeit | Skript liest alle `SZ-*` mit ihren Anforderungslisten sowie alle `T-*` aus `docs/` und meldet Szenarien ohne Test und Übergänge, die kein Test durchläuft | CI |
+| Rückverfolgbarkeit | Skript liest alle `SZ-*` mit ihren Anforderungslisten, alle `T-*` und die Phasenzuordnung aus `docs/`. Fehler: Anforderung ohne Szenario, Szenario ohne genau eine Phase, Szenario einer abgeschlossenen Phase (`projektstand.json`) ohne Test, nach P8 jeder Übergang, den kein Szenariotest durchläuft | CI |
 
 ```ts
 // tests/szenarien/SZ-REP-009.test.ts
@@ -457,6 +463,6 @@ Eine Phase gilt als fertig, wenn
 
 ## 15. Nächste Schritte
 
-1. P0 umsetzen: Projektgerüst, Docker Compose mit PostgreSQL, Schema, Seed, Unit of Work, Szenario-Builder und CI. Alle fachlichen Entscheidungen für den Prototyp sind getroffen (Abschnitt 12); Spezifikation und Plan sind aufeinander abgestimmt.
-2. Phase für Phase fortfahren (Abschnitt 11) und nach jeder Phase die zugeordneten Szenarien prüfen.
+1. ~~P0 umsetzen~~ – abgeschlossen am 08.12.2026: Projektgerüst, PostgreSQL lokal und in der CI, Grundschema mit Triggern, Seed, Personenwahl, Demo-Uhr, Unit of Work mit Historie und Anfragekennung, Sichtbarkeitsfunktion, Szenario-Harness, Rückverfolgbarkeitsprüfung, Architekturtest. Die Builder-Methoden für Ausgangsdaten entstehen mit den Befehlen ab P1, weil sie dieselben Befehle verwenden.
+2. P1 umsetzen, danach Phase für Phase fortfahren (Abschnitt 11) und nach jeder Phase die zugeordneten Szenarien prüfen.
 3. Zeigt sich beim Umsetzen eine Lücke, wird sie entschieden und in Spezifikation und Plan nachgetragen, bevor weitergebaut wird.

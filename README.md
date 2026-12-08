@@ -1,6 +1,6 @@
 # Standortübergreifende Reparatursteuerung
 
-Fachliche Projektdokumentation für einen kleinen B2B-Prototyp. Persönliche Meldungen, Excel-Dateien und E-Mails werden in nachvollziehbaren Reparaturvorgängen zusammengeführt.
+Fachliche Projektdokumentation und Umsetzung eines kleinen B2B-Prototyps. Persönliche Meldungen, Excel-Dateien und E-Mails werden in nachvollziehbaren Reparaturvorgängen zusammengeführt.
 
 Die Geschäftsführung erhält einen standortübergreifenden Überblick über Verantwortliche, Bearbeitung, Kosten, Termine und Freigaben. Verantwortliche steuern ihre Vorgänge von der Meldung über Angebote und Beauftragung bis zur Ergebnisprüfung und Nachbesserung.
 
@@ -33,3 +33,27 @@ Geschäftsregeln, Anforderungen und Szenarien verwenden dieselben Bereiche: **OR
 Die Geschäftsregeln sind die zentrale Definition fachlicher Bedingungen. Andere Dokumente wenden sie an und verweisen auf ihre IDs. Alle Regeln, Anforderungen und Szenarien sind **festgelegt**; die früheren Modellierungsvorschläge wurden mit O-04 bestätigt. Geklärte und offene Fachentscheidungen stehen mit stabilen IDs im Fachkontext; offen ist nur die Wahl eines produktiven Mailanbieters (O-05), die für den Prototyp nicht nötig ist.
 
 Empfohlene Reihenfolge: Fachkontext → Geschäftsregeln → Status- und Datenmodell → Anforderungen → Abnahmeszenarien → Umsetzungsplan. Technische Festlegungen ändern keine fachlichen Regeln.
+
+## Entwicklung
+
+Voraussetzungen: Node.js 22 oder neuer und PostgreSQL 17, entweder nativ (z. B. `brew install postgresql@17`) oder über `docker compose up -d`. Beide Varianten verwenden Benutzer und Passwort `reparatur` auf Port 5432.
+
+```bash
+npm install
+cp .env.example .env            # Verbindungen für Entwicklung und Tests
+# nur bei nativem PostgreSQL einmalig:
+#   psql -d postgres -c "CREATE ROLE reparatur LOGIN PASSWORD 'reparatur' CREATEDB;"
+#   createdb -O reparatur reparatur
+npm run db:migrate && npm run db:seed
+npm run dev                     # http://localhost:3000
+```
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm test` | Domänen-, Invarianten-, Anwendungs- und Szenariotests; jeder Test erhält eine eigene Datenbank |
+| `npm run check` | Typen, Lint, Architekturgrenzen, Tests und Rückverfolgbarkeit wie in der CI |
+| `npm run trace` | Rückverfolgbarkeit: Anforderungen, Szenarien, Phasen und durchlaufene Übergänge |
+| `npm run db:reset` | Demo auf den Seed-Zustand zurücksetzen (auch auf der Seite „Demo“) |
+| `npm run db:generate` | Migration aus geändertem Schema erzeugen |
+
+Der Umsetzungsstand steht im [Umsetzungsplan](docs/umsetzungsplan.md), Abschnitt 15; die zuletzt abgeschlossene Phase in `projektstand.json`.

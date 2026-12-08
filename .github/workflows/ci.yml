@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: reparatur
+          POSTGRES_PASSWORD: reparatur
+          POSTGRES_DB: reparatur
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reparatur"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://reparatur:reparatur@localhost:5432/reparatur
+      TEST_ADMIN_DATABASE_URL: postgres://reparatur:reparatur@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typen
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Architekturgrenzen
+        run: npm run arch
+      - name: Migrationen und Seed
+        run: npm run db:migrate && npm run db:seed
+      - name: Tests (Domäne, Invarianten, Anwendung, Szenarien)
+        run: npm test
+      - name: Rückverfolgbarkeit
+        run: npm run trace
+      - name: Build
+        run: npm run build
