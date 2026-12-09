@@ -35,17 +35,18 @@ test('Anna legt D-NORD-01 an, erfasst und bewertet ein Angebot; David sieht den 
   await page.getByRole('button', { name: 'Vorgang anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'D-NORD-01' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('status')).toContainText('Vorgang D-NORD-01 angelegt');
-  await expect(page.getByText('Offen', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('vorgangsstatus')).toHaveText('Neu');
 
-  // Angebot erfassen
-  await page.getByLabel('Anbieter', { exact: true }).fill('Demo Klima GmbH');
-  await page.getByLabel('Anbieter-Mailadresse').fill('angebot@demo-klima.example');
-  await page.getByLabel('Leistungsumfang').fill('Austausch Lüftungsmotor');
-  await page.getByLabel('Bruttobetrag in €').fill('5.400,00');
-  await page.getByLabel('Angebotsreferenz (optional)').fill('A-N1');
-  await page.getByRole('button', { name: 'Angebot erfassen' }).click();
-  await expect(page.getByRole('main').getByRole('status')).toContainText('Angebot A-N1 erfasst');
-  await expect(page.getByText('Angebote offen', { exact: true })).toBeVisible();
+  // Angebot manuell anlegen (die Anfragemail folgt in P3)
+  const angebotsformular = page.locator('form', { hasText: 'Angebot manuell anlegen' });
+  await angebotsformular.getByLabel('Anbieter', { exact: true }).fill('Demo Klima GmbH');
+  await angebotsformular.getByLabel('Anbieter-Mailadresse').fill('angebot@demo-klima.example');
+  await angebotsformular.getByLabel('Leistungsumfang').fill('Austausch Lüftungsmotor');
+  await angebotsformular.getByLabel('Bruttobetrag in €').fill('5.400,00');
+  await angebotsformular.getByLabel('Angebotsreferenz (optional)').fill('A-N1');
+  await angebotsformular.getByRole('button', { name: 'Angebot anlegen' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Angebot A-N1 angelegt');
+  await expect(page.getByTestId('vorgangsstatus')).toHaveText('Angebote einholen');
   const zeile = page.getByRole('row', { name: /^A-N1 / });
   await expect(zeile).toContainText('angebot@demo-klima.example');
   await expect(zeile).toContainText('5.400,00');
@@ -71,6 +72,6 @@ test('Anna legt D-NORD-01 an, erfasst und bewertet ein Angebot; David sieht den 
   await personWaehlen(page, /^Clara Fink/);
   await page.getByRole('link', { name: 'D-NORD-01' }).click();
   await expect(page.getByText('Nur lesend')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Angebot erfassen' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Angebot anlegen' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Bewerten' })).toHaveCount(0);
 });

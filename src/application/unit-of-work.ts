@@ -15,7 +15,6 @@ import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { anlageAenderungen, feldAenderungen, normiere, type FeldAenderung } from '../domain/historie';
 import { ausgangVon, istAktiv, zielVon, type UebergangId } from '../domain/status';
 import { ablehnung, erfolg, type Akteur, type Ergebnis, type Herkunft } from '../domain/typen';
-import { zuJson, type UnsichererZeitpunkt } from '../domain/zeitpunkt';
 import { aktion, anfrage, historieneintrag, referenzZaehler, vorgang } from '../infrastructure/db/schema';
 import type { Transaktion } from '../infrastructure/db/verbindung';
 import type { Kontext } from './kontext';
@@ -32,7 +31,7 @@ export interface Protokolleintrag {
   readonly aenderungen: readonly FeldAenderung[];
   readonly ereignisart: string;
   readonly uebergangId?: UebergangId | 'T-01';
-  readonly fachzeit?: UnsichererZeitpunkt;
+  readonly fachzeit?: Date;
   readonly korrekturVon?: string;
 }
 
@@ -93,7 +92,7 @@ export class UnitOfWork {
     themenbereichId: string;
     verantwortlichId: string;
     beschreibung: string;
-    fachzeit?: UnsichererZeitpunkt;
+    fachzeit?: Date;
   }): Promise<VorgangZeile> {
     const referenz = await this.naechsteReferenz(daten.standortId);
     const [neu] = await this.tx
@@ -104,7 +103,7 @@ export class UnitOfWork {
         themenbereichId: daten.themenbereichId,
         verantwortlichId: daten.verantwortlichId,
         beschreibung: daten.beschreibung,
-        status: 'OFFEN',
+        status: 'NEU',
         angelegtAm: this.zeit,
       })
       .returning();
@@ -139,7 +138,7 @@ export class UnitOfWork {
   async statusWechseln(
     alt: VorgangZeile,
     uebergang: UebergangId,
-    optionen: { fachzeit?: UnsichererZeitpunkt } = {},
+    optionen: { fachzeit?: Date } = {},
   ): Promise<Ergebnis<VorgangZeile>> {
     if (alt.status !== ausgangVon(uebergang)) return ablehnung('UNGUELTIGER_UEBERGANG');
     const ziel = zielVon(uebergang);
@@ -169,7 +168,7 @@ export class UnitOfWork {
     tabelle: T,
     objektTyp: string,
     werte: T['$inferInsert'],
-    optionen: { vorgangId: string | null; ereignisart?: string; fachzeit?: UnsichererZeitpunkt },
+    optionen: { vorgangId: string | null; ereignisart?: string; fachzeit?: Date },
   ): Promise<T['$inferSelect']> {
     const zeilen = (await this.tx.insert(tabelle).values(werte as never).returning()) as T['$inferSelect'][];
     const zeile = zeilen[0] as Record<string, unknown>;
@@ -190,7 +189,7 @@ export class UnitOfWork {
     objektTyp: string,
     alt: T['$inferSelect'] & { id: unknown },
     aenderung: Partial<T['$inferInsert']>,
-    optionen: { vorgangId: string | null; ereignisart?: string; fachzeit?: UnsichererZeitpunkt; korrekturVon?: string },
+    optionen: { vorgangId: string | null; ereignisart?: string; fachzeit?: Date; korrekturVon?: string },
   ): Promise<T['$inferSelect']> {
     const aenderungen = feldAenderungen(alt as Record<string, unknown>, aenderung as Record<string, unknown>);
     if (aenderungen.length === 0) return alt;
@@ -226,7 +225,7 @@ export class UnitOfWork {
       vorgangId: eintrag.vorgangId ?? null,
       ereignisart: eintrag.ereignisart,
       uebergangId: eintrag.uebergangId ?? null,
-      fachzeit: eintrag.fachzeit ? normiere(zuJson(eintrag.fachzeit)) : null,
+      fachzeit: eintrag.fachzeit ?? null,
       korrekturVon: eintrag.korrekturVon ?? null,
     };
     const zeilen =

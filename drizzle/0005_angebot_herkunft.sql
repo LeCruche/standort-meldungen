@@ -1,0 +1,2 @@
+ALTER TABLE "angebot" ADD COLUMN "herkunft" text DEFAULT 'MANUELL' NOT NULL;--> statement-breakpoint
+ALTER TABLE "angebot" ADD CONSTRAINT "angebot_herkunft" CHECK ("angebot"."herkunft" in ('MANUELL', 'POSTFACH'));

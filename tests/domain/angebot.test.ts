@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { ablehnungPruefen, angebotErfassbar, angebotsdatenPruefen, bewertungPruefen, istMailadresse } from '../../src/domain/angebot';
+import {
+  ablehnungPruefen,
+  angebotErfassbar,
+  angebotsdatenPruefen,
+  bewertungPruefen,
+  istMailadresse,
+} from '../../src/domain/angebot';
 import { cent } from '../../src/domain/betrag';
 import { STATUS_WERTE } from '../../src/domain/status';
 
@@ -9,7 +15,6 @@ const gueltig = {
   anbieterMail: 'angebot@demo-klima.example',
   leistungsumfang: 'Austausch',
   betrag: cent(540_000),
-  eingangsweg: 'MAIL' as const,
   eingangAm: jetzt,
 };
 
@@ -33,9 +38,9 @@ describe('Angebotsdaten (TK-01)', () => {
 
 describe('Status und Bewertungslage', () => {
   test('Erfassung in allen aktiven Status, nicht in Abgeschlossen und Storniert', () => {
-    expect(STATUS_WERTE.filter(angebotErfassbar)).toEqual(['OFFEN', 'ANGEBOTE_OFFEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN']);
+    expect(STATUS_WERTE.filter(angebotErfassbar)).toEqual(['NEU', 'ANGEBOTE_EINHOLEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN']);
   });
-  const lage = { status: 'ANGEBOTE_OFFEN' as const, istAktuellerSchritt: true, schrittGesperrt: false, abgelehnt: false };
+  const lage = { status: 'ANGEBOTE_EINHOLEN' as const, istAktuellerSchritt: true, schrittGesperrt: false, abgelehnt: false };
   test('Bewertung nur im aktuellen, nicht gesperrten Schritt', () => {
     expect(bewertungPruefen(lage).ok).toBe(true);
     expect(bewertungPruefen({ ...lage, status: 'ERGEBNIS_PRUEFEN' }).ok).toBe(true);

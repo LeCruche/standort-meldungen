@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { count, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { angebotAblehnen, angebotBewerten, angebotErfassen } from '../../src/application/befehle/angebot';
-import { angeboteAnfordern, vorgangAnlegen } from '../../src/application/befehle/vorgang';
+import { vorgangAnlegen } from '../../src/application/befehle/vorgang';
 import { vorgangDetail } from '../../src/application/abfragen/vorgang-detail';
 import { cent } from '../../src/domain/betrag';
 import type { Akteur } from '../../src/domain/typen';
@@ -34,7 +34,6 @@ const angebotsdaten = () => ({
   anbieterMail: 'angebot@demo-klima.example',
   leistungsumfang: 'Austausch Motor',
   betrag: cent(540_000),
-  eingangsweg: 'MAIL' as const,
   eingangAm: new Date('2026-11-02T06:00:00Z'),
 });
 
@@ -43,7 +42,7 @@ describe('Vorgang anlegen (GR-REP-001, GR-ORG-002, T-01)', () => {
     const e = await vorgangAnlegen(w, anna, { standortId: 'WEST', themenbereichId: 'HAUSTECHNIK', beschreibung: ' Heizung tropft ' });
     expect(e).toMatchObject({ ok: true, wert: { referenz: 'D-WEST-01' } });
     const d = (await vorgangDetail(w, anna, 'D-WEST-01'))!;
-    expect(d.vorgang).toMatchObject({ verantwortlichId: 'anna-berger', status: 'OFFEN', beschreibung: 'Heizung tropft' });
+    expect(d.vorgang).toMatchObject({ verantwortlichId: 'anna-berger', status: 'NEU', beschreibung: 'Heizung tropft' });
     expect(d.schritte.map((s) => [s.nummer, s.leistungsbeschreibung, s.istAktuell])).toEqual([[1, 'Heizung tropft', true]]);
   });
 
@@ -90,39 +89,13 @@ describe('Vorgang anlegen (GR-REP-001, GR-ORG-002, T-01)', () => {
   });
 });
 
-describe('Angebote anfordern (T-03)', () => {
-  test('aus Offen nach Angebote offen, danach ohne weiteren Statuswechsel', async () => {
-    const v = await g.vorgang(anna, { standortId: 'NORD', themenbereichId: 'HAUSTECHNIK' });
-    expect(await angeboteAnfordern(w, anna, { vorgangId: v.id, hinweis: 'Demo Klima und Demo Service angefragt' })).toEqual({
-      ok: true,
-      wert: { status: 'ANGEBOTE_OFFEN' },
-    });
-    expect(await angeboteAnfordern(w, anna, { vorgangId: v.id })).toEqual({ ok: true, wert: { status: 'ANGEBOTE_OFFEN' } });
-    const h = await w.historie(v.id);
-    expect(h.filter((x) => x.ereignisart === 'ANGEBOTE_ANGEFORDERT').map((x) => x.neuerWert)).toEqual([
-      'Demo Klima und Demo Service angefragt',
-      'Angebote angefordert',
-    ]);
-    expect(h.filter((x) => x.uebergangId === 'T-03')).toHaveLength(1);
-  });
-
-  test('Geschäftsführung: keine Berechtigung; fremde Verantwortliche: nicht gefunden; nichts geschrieben', async () => {
-    const v = await g.vorgang(anna, { standortId: 'NORD', themenbereichId: 'HAUSTECHNIK' });
-    const vorher = await aktionen();
-    expect(await angeboteAnfordern(w, clara, { vorgangId: v.id })).toEqual({ ok: false, grund: 'KEINE_BERECHTIGUNG' });
-    expect(await angeboteAnfordern(w, david, { vorgangId: v.id })).toEqual({ ok: false, grund: 'NICHT_GEFUNDEN' });
-    expect(await aktionen()).toBe(vorher);
-    expect((await w.vorgangLesen(v.id))!.status).toBe('OFFEN');
-  });
-});
-
 describe('Angebot erfassen (GR-REP-009, TK-01)', () => {
-  test('aus Offen: T-03; weitere Angebote ohne Statuswechsel; Referenzen werden vergeben', async () => {
+  test('aus Neu: T-03; weitere Angebote ohne Statuswechsel; Referenzen werden vergeben', async () => {
     const v = await g.vorgang(anna, { standortId: 'NORD', themenbereichId: 'HAUSTECHNIK' });
     const a = await angebotErfassen(w, anna, { vorgangId: v.id, ...angebotsdaten() });
     const b = await angebotErfassen(w, anna, { vorgangId: v.id, ...angebotsdaten(), anbieter: 'Demo Service GmbH' });
-    expect(a).toMatchObject({ ok: true, wert: { referenz: 'A-1', schrittNummer: 1, status: 'ANGEBOTE_OFFEN' } });
-    expect(b).toMatchObject({ ok: true, wert: { referenz: 'A-2', status: 'ANGEBOTE_OFFEN' } });
+    expect(a).toMatchObject({ ok: true, wert: { referenz: 'A-1', schrittNummer: 1, status: 'ANGEBOTE_EINHOLEN' } });
+    expect(b).toMatchObject({ ok: true, wert: { referenz: 'A-2', status: 'ANGEBOTE_EINHOLEN' } });
     expect((await w.historie(v.id)).filter((h) => h.uebergangId === 'T-03')).toHaveLength(1);
   });
 
@@ -140,7 +113,7 @@ describe('Angebot erfassen (GR-REP-009, TK-01)', () => {
     await angebotErfassen(w, anna, { vorgangId: v.id, ...angebotsdaten(), anbieterMail: ' Angebot@Demo-Klima.example ' });
     const [a] = await w.db.select().from(angebot);
     expect(a!.anbieterMail).toBe('angebot@demo-klima.example');
-    expect((await w.vorgangLesen(v.id))!.status).toBe('ANGEBOTE_OFFEN');
+    expect((await w.vorgangLesen(v.id))!.status).toBe('ANGEBOTE_EINHOLEN');
   });
 
   test('alle Pflichtangaben; Eingang nicht in der Zukunft; Betrag nicht negativ', async () => {
@@ -148,7 +121,7 @@ describe('Angebot erfassen (GR-REP-009, TK-01)', () => {
     expect(await angebotErfassen(w, anna, { vorgangId: v.id })).toEqual({
       ok: false,
       grund: 'PFLICHTANGABE_FEHLT',
-      hinweis: 'Anbieter, Anbieter-Mailadresse, Leistungsumfang, Bruttobetrag, Eingangsweg, Eingangszeitpunkt',
+      hinweis: 'Anbieter, Anbieter-Mailadresse, Leistungsumfang, Bruttobetrag, Eingangszeitpunkt',
     });
     const zukunft = new Date((await w.uhr.jetzt()).getTime() + 60_000);
     expect(await angebotErfassen(w, anna, { vorgangId: v.id, ...angebotsdaten(), eingangAm: zukunft })).toMatchObject({
@@ -159,7 +132,7 @@ describe('Angebot erfassen (GR-REP-009, TK-01)', () => {
       ok: false,
       grund: 'UNGUELTIGE_EINGABE',
     });
-    expect((await w.vorgangLesen(v.id))!.status).toBe('OFFEN');
+    expect((await w.vorgangLesen(v.id))!.status).toBe('NEU');
   });
 
   test('doppelte Angebotsreferenz und unbekannter Schritt werden abgelehnt', async () => {
@@ -205,7 +178,7 @@ describe('Angebot bewerten und ablehnen (GR-REP-003)', () => {
       ['bewertung', 'UNGEPRUEFT', 'GEEIGNET'],
       ['bewertung', 'GEEIGNET', 'UNGEEIGNET'],
     ]);
-    expect((await w.vorgangLesen(v.id))!.status).toBe('ANGEBOTE_OFFEN');
+    expect((await w.vorgangLesen(v.id))!.status).toBe('ANGEBOTE_EINHOLEN');
   });
 
   test('Ablehnung nur bei Ungeeignet und mit Begründung; danach keine Bewertung mehr', async () => {
@@ -248,9 +221,9 @@ describe('Angebot bewerten und ablehnen (GR-REP-003)', () => {
     expect(await angebotBewerten(w, anna, { angebotId: randomUUID(), bewertung: 'GEEIGNET' })).toEqual({ ok: false, grund: 'NICHT_GEFUNDEN' });
   });
 
-  test('in Offen gibt es nichts zu bewerten (Status Offen hat keine Angebote im aktuellen Abschnitt)', async () => {
+  test('in Neu gibt es nichts zu bewerten', async () => {
     const v = await g.vorgang(anna, { standortId: 'NORD', themenbereichId: 'HAUSTECHNIK' });
-    // Angebot direkt in der Datenbank, um den Status Offen zu behalten (nur für diesen Regeltest)
+    // Angebot direkt in der Datenbank, um den Status Neu zu behalten (nur für diesen Regeltest)
     const [s] = await w.db.select().from(reparaturschritt).where(eq(reparaturschritt.vorgangId, v.id));
     const [a] = await w.db
       .insert(angebot)
@@ -262,7 +235,6 @@ describe('Angebot bewerten und ablehnen (GR-REP-003)', () => {
         anbieterMail: 'a@b.example',
         leistungsumfang: 'L',
         betragCent: 1,
-        eingangsweg: 'MAIL',
         eingangAm: new Date(),
         erfasstAm: new Date(),
       })

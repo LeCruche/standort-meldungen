@@ -4,7 +4,7 @@ import { historieFuer } from '@/application/abfragen/sichtbarkeit';
 import { vorgangDetail, type AngebotLesemodell } from '@/application/abfragen/vorgang-detail';
 import { demoZeit } from '@/application/demo';
 import { standardKontext } from '@/application/kontext';
-import { BEWERTUNG_BEZEICHNUNG, BEWERTUNGEN, EINGANGSWEG_BEZEICHNUNG, EINGANGSWEGE } from '@/domain/angebot';
+import { ANGEBOTSHERKUNFT_BEZEICHNUNG, BEWERTUNG_BEZEICHNUNG, BEWERTUNGEN } from '@/domain/angebot';
 import { STATUS_BEZEICHNUNG } from '@/domain/status';
 import { ROLLEN_BEZEICHNUNG } from '@/domain/typen';
 import { aktuellerAkteur } from '../../_komponenten/akteur';
@@ -14,7 +14,6 @@ import {
   angebotAblehnenAktion,
   angebotBewertenAktion,
   angebotErfassenAktion,
-  angeboteAnfordernAktion,
 } from '../aktionen';
 
 type Parameter = Promise<Record<string, string | undefined>>;
@@ -35,7 +34,7 @@ export default async function VorgangDetailSeite({ params, searchParams }: { par
   const { vorgang, schritte, darfBearbeiten } = detail;
   const status = vorgang.status;
   const aktuell = schritte.find((s) => s.istAktuell)!;
-  const bewertbar = darfBearbeiten && (status === 'ANGEBOTE_OFFEN' || status === 'ERGEBNIS_PRUEFEN');
+  const bewertbar = darfBearbeiten && (status === 'ANGEBOTE_EINHOLEN' || status === 'ERGEBNIS_PRUEFEN');
   const versteckt = (
     <>
       <input type="hidden" name="vorgangId" value={vorgang.id} />
@@ -59,7 +58,7 @@ export default async function VorgangDetailSeite({ params, searchParams }: { par
         <p className="mt-1 text-stone-700">{vorgang.beschreibung}</p>
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
           <Feld titel="Status">
-            <strong>{STATUS_BEZEICHNUNG[status]}</strong>
+            <strong data-testid="vorgangsstatus">{STATUS_BEZEICHNUNG[status]}</strong>
           </Feld>
           <Feld titel="Standort / Themenbereich">
             {vorgang.standort} / {vorgang.themenbereich}
@@ -78,6 +77,11 @@ export default async function VorgangDetailSeite({ params, searchParams }: { par
             Schritt {s.nummer}
             {s.istAktuell ? ' (aktuell)' : ''}: <span className="font-normal">{s.leistungsbeschreibung}</span>
           </h2>
+          {s.angefragteAnbieter.length > 0 && (
+            <p className="text-sm text-stone-600">
+              Angefragt: {s.angefragteAnbieter.map((a) => `${a.anbieter} (${a.anbieterMail})`).join(', ')}
+            </p>
+          )}
           <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
             <table className="tabelle w-full text-sm">
               <thead>
@@ -110,7 +114,7 @@ export default async function VorgangDetailSeite({ params, searchParams }: { par
                       <td className="text-right whitespace-nowrap">{formatCent(a.betragCent)}</td>
                       <td className="whitespace-nowrap">
                         {formatZeit(a.eingangAm)}
-                        <div className="text-xs text-stone-500">{EINGANGSWEG_BEZEICHNUNG[a.eingangsweg]}</div>
+                        <div className="text-xs text-stone-500">{ANGEBOTSHERKUNFT_BEZEICHNUNG[a.herkunft]}</div>
                       </td>
                       <td>
                         {BEWERTUNG_BEZEICHNUNG[a.bewertung]}
@@ -131,26 +135,17 @@ export default async function VorgangDetailSeite({ params, searchParams }: { par
       ))}
 
       {darfBearbeiten && status !== 'ABGESCHLOSSEN' && status !== 'STORNIERT' && (
-        <section className="grid gap-4 lg:grid-cols-3">
-          <form action={angebotErfassenAktion} className="space-y-3 rounded-lg border border-stone-200 bg-white p-4 lg:col-span-2">
-            <h2 className="font-semibold">Angebot erfassen</h2>
+        <section className="max-w-3xl">
+          <form action={angebotErfassenAktion} className="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
+            <h2 className="font-semibold">Angebot manuell anlegen</h2>
+            <p className="text-sm text-stone-600">Für Angebote, die außerhalb des Postfachs eingelangt sind.</p>
             {versteckt}
             <div className="grid gap-3 sm:grid-cols-2">
               <Eingabe titel="Anbieter" name="anbieter" placeholder="Demo Klima GmbH" />
               <Eingabe titel="Anbieter-Mailadresse" name="anbieterMail" type="email" placeholder="angebot@demo-klima.example" />
               <Eingabe titel="Leistungsumfang" name="leistungsumfang" />
               <Eingabe titel="Bruttobetrag in €" name="betrag" placeholder="5.400,00" inputMode="decimal" />
-              <label className="block space-y-1">
-                <span className="text-sm font-medium">Eingangsweg</span>
-                <select name="eingangsweg" className="eingabe block w-full" defaultValue="MAIL">
-                  {EINGANGSWEGE.map((e) => (
-                    <option key={e} value={e}>
-                      {EINGANGSWEG_BEZEICHNUNG[e]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Eingabe titel="Eingang (Wiener Zeit)" name="eingangAm" type="datetime-local" defaultValue={alsWienerOrtszeit(jetzt)} />
+              <Eingabe titel="Eingegangen am (Wiener Zeit)" name="eingangAm" type="datetime-local" defaultValue={alsWienerOrtszeit(jetzt)} />
               <label className="block space-y-1">
                 <span className="text-sm font-medium">Schritt</span>
                 <select name="schrittNummer" className="eingabe block w-full" defaultValue={aktuell.nummer}>
@@ -165,21 +160,10 @@ export default async function VorgangDetailSeite({ params, searchParams }: { par
               <Eingabe titel="Angebotsreferenz (optional)" name="angebotsreferenz" placeholder="wird sonst vergeben" />
             </div>
             <button type="submit" className="knopf">
-              Angebot erfassen
+              Angebot anlegen
             </button>
           </form>
 
-          {(status === 'OFFEN' || status === 'ANGEBOTE_OFFEN') && (
-            <form action={angeboteAnfordernAktion} className="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
-              <h2 className="font-semibold">Angebote angefordert</h2>
-              <p className="text-sm text-stone-600">Dokumentiert, dass Angebote außerhalb der Plattform angefragt wurden.</p>
-              {versteckt}
-              <Eingabe titel="Hinweis (optional)" name="hinweis" placeholder="z. B. zwei Anbieter telefonisch angefragt" />
-              <button type="submit" className="knopf-zweit">
-                Anforderung dokumentieren
-              </button>
-            </form>
-          )}
         </section>
       )}
 

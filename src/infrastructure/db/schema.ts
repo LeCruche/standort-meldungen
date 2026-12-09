@@ -88,12 +88,12 @@ export const vorgang = pgTable(
   (t) => [
     check(
       'vorgang_status',
-      sql`${t.status} in ('OFFEN', 'ANGEBOTE_OFFEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN', 'ABGESCHLOSSEN', 'STORNIERT')`,
+      sql`${t.status} in ('NEU', 'ANGEBOTE_EINHOLEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN', 'ABGESCHLOSSEN', 'STORNIERT')`,
     ),
     check(
       'vorgang_storno_ausgangsstatus',
       sql`(${t.status} = 'STORNIERT') = (${t.stornoAusgangsstatus} is not null)
-          and (${t.stornoAusgangsstatus} is null or ${t.stornoAusgangsstatus} in ('OFFEN', 'ANGEBOTE_OFFEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN'))`,
+          and (${t.stornoAusgangsstatus} is null or ${t.stornoAusgangsstatus} in ('NEU', 'ANGEBOTE_EINHOLEN', 'ANGEBOT_AUSGEWAEHLT', 'BEAUFTRAGT', 'ERGEBNIS_PRUEFEN'))`,
     ),
     check('vorgang_beschreibung', sql`length(trim(${t.beschreibung})) > 0`),
     check('vorgang_version', sql`${t.version} >= 1`),
@@ -145,7 +145,8 @@ export const angebot = pgTable(
     anbieterMail: text('anbieter_mail').notNull(),
     leistungsumfang: text('leistungsumfang').notNull(),
     betragCent: bigint('betrag_cent', { mode: 'number' }).notNull(),
-    eingangsweg: text('eingangsweg').notNull(),
+    /** Postfach oder manuell angelegt (GR-REP-009, U-01). */
+    herkunft: text('herkunft').notNull().default('MANUELL'),
     /** Fachlicher Eingang beim Verantwortlichen, getrennt von der Erfassung (GR-HIST-001). */
     eingangAm: zeit('eingang_am').notNull(),
     erfasstAm: zeit('erfasst_am').notNull(),
@@ -158,7 +159,7 @@ export const angebot = pgTable(
     unique('angebot_referenz').on(t.vorgangId, t.referenz),
     index('angebot_schritt_idx').on(t.schrittId),
     check('angebot_bewertung', sql`${t.bewertung} in ('UNGEPRUEFT', 'GEEIGNET', 'UNGEEIGNET')`),
-    check('angebot_eingangsweg', sql`${t.eingangsweg} in ('MAIL', 'TELEFON', 'DATEI', 'SONSTIGES')`),
+    check('angebot_herkunft', sql`${t.herkunft} in ('MANUELL', 'POSTFACH')`),
     check('angebot_betrag', sql`${t.betragCent} >= 0`),
     check('angebot_mail', sql`${t.anbieterMail} ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]{2,}$'`),
     check('angebot_pflichttexte', sql`length(trim(${t.anbieter})) > 0 and length(trim(${t.leistungsumfang})) > 0`),
@@ -167,6 +168,25 @@ export const angebot = pgTable(
       sql`(${t.abgelehnt} and ${t.bewertung} = 'UNGEEIGNET' and length(trim(coalesce(${t.ablehnungsgrund}, ''))) > 0)
           or (not ${t.abgelehnt} and ${t.ablehnungsgrund} is null)`,
     ),
+  ],
+);
+
+/** Angefragter Anbieter eines Schritts; dient der Zuordnung eingehender Angebotsmails (GR-INT-001). */
+export const angefragterAnbieter = pgTable(
+  'angefragter_anbieter',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    vorgangId: uuid('vorgang_id').notNull(),
+    schrittId: uuid('schritt_id').notNull(),
+    anbieter: text('anbieter').notNull(),
+    anbieterMail: text('anbieter_mail').notNull(),
+    erfasstAm: zeit('erfasst_am').notNull(),
+  },
+  (t) => [
+    foreignKey({ name: 'angefragter_anbieter_schritt', columns: [t.schrittId, t.vorgangId], foreignColumns: [reparaturschritt.id, reparaturschritt.vorgangId] }),
+    index('angefragter_anbieter_mail_idx').on(t.anbieterMail),
+    check('angefragter_anbieter_mail', sql`${t.anbieterMail} ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]{2,}$'`),
+    check('angefragter_anbieter_name', sql`length(trim(${t.anbieter})) > 0`),
   ],
 );
 
@@ -211,8 +231,8 @@ export const historieneintrag = pgTable(
     neuerWert: jsonb('neuer_wert'),
     ereignisart: text('ereignisart').notNull(),
     uebergangId: text('uebergang_id'),
-    /** Abweichender fachlicher Ereigniszeitpunkt als unsicherer Zeitpunkt (TE-06). */
-    fachzeit: jsonb('fachzeit'),
+    /** Abweichender fachlicher Ereigniszeitpunkt, getrennt von der Erfassung (GR-HIST-001, TE-06). */
+    fachzeit: zeit('fachzeit'),
     korrekturVon: uuid('korrektur_von'),
   },
   (t) => [

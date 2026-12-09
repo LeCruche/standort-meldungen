@@ -29,6 +29,20 @@
       "when": 1796765924197,
       "tag": "0003_aktion_laufnummer",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796774387649,
+      "tag": "0004_umfang_u01",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796774388486,
+      "tag": "0005_angebot_herkunft",
+      "breakpoints": true
     }
   ]
 }

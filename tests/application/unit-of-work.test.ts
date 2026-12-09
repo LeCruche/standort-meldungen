@@ -44,7 +44,7 @@ describe('Unit of Work: Änderung und Historie in einer Transaktion', () => {
     const felder = Object.fromEntries(historie.map((h) => [h.feld, h.neuerWert]));
     expect(felder).toMatchObject({
       referenz: 'D-NORD-01',
-      status: 'OFFEN',
+      status: 'NEU',
       standortId: 'NORD',
       themenbereichId: 'HAUSTECHNIK',
       verantwortlichId: 'anna-berger',
@@ -56,19 +56,19 @@ describe('Unit of Work: Änderung und Historie in einer Transaktion', () => {
   test('Statuswechsel trägt die Übergangs-ID, alten und neuen Wert und erhöht die Version einmal', async () => {
     const v = await rohVorgangAnlegen(w, anna, { standortId: 'NORD', themenbereichId: 'HAUSTECHNIK' });
     w.uhr.vorstellen(60_000);
-    expect(await wechseln(v.id, 'T-03', { version: 1 })).toEqual({ ok: true, wert: { status: 'ANGEBOTE_OFFEN' } });
+    expect(await wechseln(v.id, 'T-03', { version: 1 })).toEqual({ ok: true, wert: { status: 'ANGEBOTE_EINHOLEN' } });
     const h = (await w.historie(v.id)).filter((x) => x.uebergangId === 'T-03');
     expect(h).toHaveLength(1);
-    expect(h[0]).toMatchObject({ feld: 'status', alterWert: 'OFFEN', neuerWert: 'ANGEBOTE_OFFEN', ereignisart: 'STATUSWECHSEL' });
+    expect(h[0]).toMatchObject({ feld: 'status', alterWert: 'NEU', neuerWert: 'ANGEBOTE_EINHOLEN', ereignisart: 'STATUSWECHSEL' });
     expect((await w.vorgangLesen(v.id))!.version).toBe(2);
   });
 
   test('Stornierung speichert den Ausgangsstatus, Wiederöffnung entfernt ihn', async () => {
     const v = await rohVorgangAnlegen(w, anna, { standortId: 'NORD', themenbereichId: 'HAUSTECHNIK' });
     await wechseln(v.id, 'T-10');
-    expect(await w.vorgangLesen(v.id)).toMatchObject({ status: 'STORNIERT', stornoAusgangsstatus: 'OFFEN' });
+    expect(await w.vorgangLesen(v.id)).toMatchObject({ status: 'STORNIERT', stornoAusgangsstatus: 'NEU' });
     await wechseln(v.id, 'T-14');
-    expect(await w.vorgangLesen(v.id)).toMatchObject({ status: 'OFFEN', stornoAusgangsstatus: null });
+    expect(await w.vorgangLesen(v.id)).toMatchObject({ status: 'NEU', stornoAusgangsstatus: null });
     const storno = (await w.historie(v.id)).filter((h) => h.uebergangId === 'T-10').map((h) => h.feld);
     expect(storno.sort()).toEqual(['status', 'stornoAusgangsstatus']);
   });
@@ -78,7 +78,7 @@ describe('Unit of Work: Änderung und Historie in einer Transaktion', () => {
     const vorher = [await anzahl(aktion), await anzahl(historieneintrag)];
     expect(await wechseln(v.id, 'T-07')).toEqual({ ok: false, grund: 'UNGUELTIGER_UEBERGANG' });
     expect([await anzahl(aktion), await anzahl(historieneintrag)]).toEqual(vorher);
-    expect((await w.vorgangLesen(v.id))!).toMatchObject({ status: 'OFFEN', version: 1 });
+    expect((await w.vorgangLesen(v.id))!).toMatchObject({ status: 'NEU', version: 1 });
   });
 
   test('Ablehnung nach bereits geschriebenen Änderungen rollt alles zurück', async () => {
@@ -124,8 +124,8 @@ describe('Schutz gegen Doppelaktionen (Plan 3, Grundsatz 5)', () => {
     const erste = await wechseln(v.id, 'T-03', { version: 1, kennung });
     const aktionen = await anzahl(aktion);
     const zweite = await wechseln(v.id, 'T-03', { version: 1, kennung });
-    expect(erste).toEqual({ ok: true, wert: { status: 'ANGEBOTE_OFFEN' } });
-    expect(zweite).toEqual({ ok: true, wert: { status: 'ANGEBOTE_OFFEN' }, wiederholt: true });
+    expect(erste).toEqual({ ok: true, wert: { status: 'ANGEBOTE_EINHOLEN' } });
+    expect(zweite).toEqual({ ok: true, wert: { status: 'ANGEBOTE_EINHOLEN' }, wiederholt: true });
     expect(await anzahl(aktion)).toBe(aktionen);
     expect((await w.vorgangLesen(v.id))!.version).toBe(2);
   });

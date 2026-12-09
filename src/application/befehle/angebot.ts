@@ -7,6 +7,7 @@ import {
   bewertungPruefen,
   BEWERTUNGEN,
   type Angebotsdaten,
+  type Angebotsherkunft,
   type Bewertung,
 } from '../../domain/angebot';
 import { ablehnung, erfolg, type Akteur, type Ergebnis } from '../../domain/typen';
@@ -27,13 +28,15 @@ export interface ErfasstesAngebot {
 }
 
 /**
- * Erfasst ein außerhalb der Plattform eingegangenes Angebot für einen Schritt (Standard: aktueller Schritt).
- * Das Angebot startet „Ungeprüft“. Aus Offen wechselt der Vorgang zu Angebote offen (T-03).
+ * Legt ein Angebot für einen Schritt an (Standard: aktueller Schritt), manuell oder aus dem Postfach (GR-REP-009).
+ * Das Angebot startet „Ungeprüft“; der Eingang wird als fachlicher Zeitpunkt protokolliert. Aus Neu wechselt der
+ * Vorgang zu Angebote einholen (T-03).
  */
 export async function angebotErfassen(
   kontext: Kontext,
   akteur: Akteur,
-  eingabe: { vorgangId: string; schrittNummer?: number; referenz?: string } & Partial<Angebotsdaten> & Absendung,
+  eingabe: { vorgangId: string; schrittNummer?: number; referenz?: string; herkunft?: Angebotsherkunft } & Partial<Angebotsdaten> &
+    Absendung,
 ): Promise<Befehlsergebnis<ErfasstesAngebot>> {
   return befehlAusfuehren(kontext, { akteur, befehl: 'ANGEBOT_ERFASSEN', ...kennung(eingabe) }, async (uow) => {
     const gesperrt = await operativSperren(uow, eingabe.vorgangId, eingabe.version);
@@ -73,14 +76,14 @@ export async function angebotErfassen(
         anbieterMail: daten.wert.anbieterMail,
         leistungsumfang: daten.wert.leistungsumfang,
         betragCent: daten.wert.betrag,
-        eingangsweg: daten.wert.eingangsweg,
+        herkunft: eingabe.herkunft ?? 'MANUELL',
         eingangAm: daten.wert.eingangAm,
         erfasstAm: uow.zeit,
         bewertung: 'UNGEPRUEFT',
       },
-      { vorgangId: v.id },
+      { vorgangId: v.id, fachzeit: daten.wert.eingangAm },
     );
-    if (v.status === 'OFFEN') {
+    if (v.status === 'NEU') {
       const gewechselt = await uow.statusWechseln(v, 'T-03');
       if (!gewechselt.ok) return gewechselt;
       v = gewechselt.wert;

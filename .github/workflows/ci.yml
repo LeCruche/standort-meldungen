@@ -60,6 +60,7 @@ jobs:
         run: npm run e2e
         env:
           E2E_DATABASE_URL: postgres://reparatur:reparatur@localhost:5432/reparatur
+          E2E_OHNE_BUILD: '1'
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:

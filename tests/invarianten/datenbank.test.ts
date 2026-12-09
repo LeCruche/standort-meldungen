@@ -56,9 +56,12 @@ describe('Stammdaten', () => {
 });
 
 describe('Vorgang', () => {
-  test('nur die sieben Statuswerte; „NEU“ gibt es nicht', async () => {
+  test('nur die sieben Statuswerte; die früheren Namen „OFFEN“ und „ANGEBOTE_OFFEN“ gibt es nicht mehr (U-01)', async () => {
     const v = await annasVorgang();
-    expect(await fehlerVon(w.db.update(vorgang).set({ status: 'NEU' }).where(eq(vorgang.id, v.id)))).toMatch(/vorgang_status/);
+    expect(await fehlerVon(w.db.update(vorgang).set({ status: 'OFFEN' }).where(eq(vorgang.id, v.id)))).toMatch(/vorgang_status/);
+    expect(await fehlerVon(w.db.update(vorgang).set({ status: 'ANGEBOTE_OFFEN' }).where(eq(vorgang.id, v.id)))).toMatch(
+      /vorgang_status/,
+    );
   });
 
   test('Storno-Ausgangsstatus genau im Status Storniert und nur mit aktivem Ausgang', async () => {
@@ -67,7 +70,7 @@ describe('Vorgang', () => {
       /vorgang_storno_ausgangsstatus/,
     );
     expect(
-      await fehlerVon(w.db.update(vorgang).set({ stornoAusgangsstatus: 'OFFEN' }).where(eq(vorgang.id, v.id))),
+      await fehlerVon(w.db.update(vorgang).set({ stornoAusgangsstatus: 'NEU' }).where(eq(vorgang.id, v.id))),
     ).toMatch(/vorgang_storno_ausgangsstatus/);
     expect(
       await fehlerVon(

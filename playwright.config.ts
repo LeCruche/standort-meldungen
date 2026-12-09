@@ -20,10 +20,12 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npx tsx tests/e2e/vorbereiten.ts && npx next dev -p ${PORT}`,
+    // Produktions-Build statt next dev: näher am Betrieb und ohne Konflikt mit einem laufenden Entwicklungsserver.
+    // In der CI ist bereits gebaut (E2E_OHNE_BUILD=1).
+    command: `npx tsx tests/e2e/vorbereiten.ts && ${process.env.E2E_OHNE_BUILD ? '' : 'npx next build && '}npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 240_000,
     env: { DATABASE_URL: E2E_DATABASE_URL },
   },
 });

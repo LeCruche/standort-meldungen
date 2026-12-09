@@ -18,6 +18,8 @@ import path from 'node:path';
 
 const WURZEL = path.resolve(import.meta.dirname, '..');
 const lies = (datei: string) => readFile(path.join(WURZEL, datei), 'utf8');
+/** Entfernt Abschnitte „## Entfallen …“ bis zur nächsten Überschrift zweiter Ebene: entfallene IDs gelten nicht mehr. */
+const ohneEntfallen = (text: string) => text.replace(/^## Entfallen[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/gm, '');
 const PHASEN = ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'] as const;
 type Phase = (typeof PHASEN)[number];
 
@@ -26,7 +28,7 @@ async function main(): Promise<number> {
   const hinweise: string[] = [];
 
   // ------------------------------------------------------------ Spezifikation lesen
-  const szenarienText = await lies('docs/abnahmeszenarien.md');
+  const szenarienText = ohneEntfallen(await lies('docs/abnahmeszenarien.md'));
   const szenarien = new Map<string, string[]>();
   for (const abschnitt of szenarienText.split(/^### /m).slice(1)) {
     const id = /^(SZ-[A-Z]+-\d{3})/.exec(abschnitt)?.[1];
@@ -35,9 +37,9 @@ async function main(): Promise<number> {
     szenarien.set(id, anf);
   }
 
-  const anforderungen = new Set((await lies('docs/anforderungen.md')).match(/^\| (ANF-[A-Z]+-\d{3}) /gm)?.map((z) => z.slice(2, -1)));
+  const anforderungen = new Set(ohneEntfallen(await lies('docs/anforderungen.md')).match(/^\| (ANF-[A-Z]+-\d{3}) /gm)?.map((z) => z.slice(2, -1)));
   const uebergaenge = new Set(
-    ((await lies('docs/statusmodell.md')).match(/^\| (T-\d{2}) \|/gm) ?? []).map((z) => z.slice(2, 6)).filter((t) => t !== 'T-01'),
+    (ohneEntfallen(await lies('docs/statusmodell.md')).match(/^\| (T-\d{2}) \|/gm) ?? []).map((z) => z.slice(2, 6)).filter((t) => t !== 'T-01'),
   );
 
   // Phasenplan: Spalte „Danach vollständig grün“, Kurzschreibweise „SZ-REP-002, -003“

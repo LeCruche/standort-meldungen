@@ -41,7 +41,7 @@ describe('Sichtbarkeit (GR-ORG-001, Plan 5.6)', () => {
     const anna = await w.person('Anna');
     expect(await vorgangFuer(w, anna, 'D-SUED-01')).toBeUndefined();
     expect(await historieFuer(w, anna, 'D-SUED-01')).toBeUndefined();
-    expect(await vorgangFuer(w, anna, 'D-NORD-01')).toMatchObject({ verantwortlich: 'Anna Berger', status: 'OFFEN' });
+    expect(await vorgangFuer(w, anna, 'D-NORD-01')).toMatchObject({ verantwortlich: 'Anna Berger', status: 'NEU' });
   });
 
   test('Geschäftsführung liest Detail und Historie aller Vorgänge', async () => {

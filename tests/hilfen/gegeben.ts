@@ -5,7 +5,7 @@
 import { angebotBewerten, angebotErfassen } from '../../src/application/befehle/angebot';
 import { vorgangAnlegen } from '../../src/application/befehle/vorgang';
 import type { Kontext } from '../../src/application/kontext';
-import type { Bewertung, Eingangsweg } from '../../src/domain/angebot';
+import type { Bewertung } from '../../src/domain/angebot';
 import { cent } from '../../src/domain/betrag';
 import type { Akteur, Ergebnis } from '../../src/domain/typen';
 
@@ -25,7 +25,6 @@ export interface Gegeben {
       anbieterMail?: string;
       leistungsumfang?: string;
       betragCent: number;
-      eingangsweg?: Eingangsweg;
       eingangAm?: Date;
       schrittNummer?: number;
       bewertung?: Bewertung;
@@ -50,7 +49,6 @@ export function gegebenFuer(kontext: Kontext): Gegeben {
           anbieterMail: daten.anbieterMail ?? 'angebot@demo-service.example',
           leistungsumfang: daten.leistungsumfang ?? 'Reparatur laut Angebot',
           betrag: cent(daten.betragCent),
-          eingangsweg: daten.eingangsweg ?? 'MAIL',
           eingangAm: daten.eingangAm ?? jetzt,
           ...(daten.referenz ? { referenz: daten.referenz } : {}),
           ...(daten.schrittNummer ? { schrittNummer: daten.schrittNummer } : {}),

@@ -13,14 +13,15 @@ export const BEWERTUNG_BEZEICHNUNG: Record<Bewertung, string> = {
   UNGEEIGNET: 'Ungeeignet',
 };
 
-/** Externer Eingangsweg: Angebote entstehen außerhalb der Plattform (GR-REP-009). */
-export const EINGANGSWEGE = ['MAIL', 'TELEFON', 'DATEI', 'SONSTIGES'] as const;
-export type Eingangsweg = (typeof EINGANGSWEGE)[number];
-export const EINGANGSWEG_BEZEICHNUNG: Record<Eingangsweg, string> = {
-  MAIL: 'E-Mail',
-  TELEFON: 'Telefon',
-  DATEI: 'Datei',
-  SONSTIGES: 'Sonstiges',
+/**
+ * Herkunft eines Angebots (GR-REP-009, U-01): aus dem Postfach übernommen oder manuell angelegt,
+ * wenn es auf anderem Weg eingelangt ist.
+ */
+export const ANGEBOTSHERKUENFTE = ['MANUELL', 'POSTFACH'] as const;
+export type Angebotsherkunft = (typeof ANGEBOTSHERKUENFTE)[number];
+export const ANGEBOTSHERKUNFT_BEZEICHNUNG: Record<Angebotsherkunft, string> = {
+  MANUELL: 'manuell angelegt',
+  POSTFACH: 'aus dem Postfach',
 };
 
 const MAIL = /^[^\s@<>()[\],;:"]+@[^\s@<>()[\],;:"]+\.[^\s@<>()[\],;:"]{2,}$/;
@@ -31,7 +32,6 @@ export interface Angebotsdaten {
   readonly anbieterMail: string;
   readonly leistungsumfang: string;
   readonly betrag: Cent;
-  readonly eingangsweg: Eingangsweg;
   readonly eingangAm: Date;
 }
 
@@ -45,13 +45,11 @@ export function angebotsdatenPruefen(d: Partial<Angebotsdaten>, jetzt: Date): Er
     !d.anbieterMail?.trim() && 'Anbieter-Mailadresse',
     !d.leistungsumfang?.trim() && 'Leistungsumfang',
     d.betrag === undefined && 'Bruttobetrag',
-    !d.eingangsweg && 'Eingangsweg',
     !d.eingangAm && 'Eingangszeitpunkt',
   ].filter(Boolean);
   if (fehlend.length > 0) return ablehnung('PFLICHTANGABE_FEHLT', fehlend.join(', '));
   if (!istMailadresse(d.anbieterMail!)) return ablehnung('UNGUELTIGE_EINGABE', 'Anbieter-Mailadresse');
   if (d.betrag! < 0) return ablehnung('UNGUELTIGE_EINGABE', 'Bruttobetrag darf nicht negativ sein');
-  if (!(EINGANGSWEGE as readonly string[]).includes(d.eingangsweg!)) return ablehnung('UNGUELTIGE_EINGABE', 'Eingangsweg');
   if (d.eingangAm!.getTime() > jetzt.getTime()) {
     return ablehnung('UNGUELTIGE_EINGABE', 'Eingangszeitpunkt liegt in der Zukunft');
   }
@@ -60,7 +58,6 @@ export function angebotsdatenPruefen(d: Partial<Angebotsdaten>, jetzt: Date): Er
     anbieterMail: d.anbieterMail!.trim().toLowerCase(),
     leistungsumfang: d.leistungsumfang!.trim(),
     betrag: d.betrag!,
-    eingangsweg: d.eingangsweg!,
     eingangAm: d.eingangAm!,
   });
 }
@@ -72,9 +69,6 @@ export function angebotsdatenPruefen(d: Partial<Angebotsdaten>, jetzt: Date): Er
  */
 export const angebotErfassbar = (status: Status): boolean => status !== 'ABGESCHLOSSEN' && status !== 'STORNIERT';
 
-/** Angebote anfordern: aus Offen mit T-03, in Angebote offen ohne Statuswechsel. */
-export const angeboteAnforderbar = (status: Status): boolean => status === 'OFFEN' || status === 'ANGEBOTE_OFFEN';
-
 export interface Bewertungslage {
   readonly status: Status;
   readonly istAktuellerSchritt: boolean;
@@ -85,7 +79,7 @@ export interface Bewertungslage {
 
 /** Bewertung ist möglich, solange über den aktuellen Schritt noch nicht fest entschieden ist (GR-REP-003). */
 export function bewertungPruefen(lage: Bewertungslage): Ergebnis<null> {
-  if (lage.status !== 'ANGEBOTE_OFFEN' && lage.status !== 'ERGEBNIS_PRUEFEN') return ablehnung('IM_STATUS_NICHT_MOEGLICH');
+  if (lage.status !== 'ANGEBOTE_EINHOLEN' && lage.status !== 'ERGEBNIS_PRUEFEN') return ablehnung('IM_STATUS_NICHT_MOEGLICH');
   if (!lage.istAktuellerSchritt) return ablehnung('NICHT_AKTUELLER_SCHRITT');
   if (lage.schrittGesperrt) return ablehnung('IM_STATUS_NICHT_MOEGLICH', 'Für diesen Schritt ist bereits entschieden');
   if (lage.abgelehnt) return ablehnung('ANGEBOT_ABGELEHNT');
